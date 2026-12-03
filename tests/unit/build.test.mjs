@@ -3,7 +3,7 @@
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +32,10 @@ const refuses = (data, pattern) => {
   assert.match(r.out, pattern);
 };
 const page = (dist, f) => readFileSync(path.join(dist, f), 'utf8');
+/** Every .html file under dist (relative paths). */
+const htmlFiles = (dist) => readdirSync(dist, { recursive: true }).map(String).filter((f) => f.endsWith('.html'));
+/** The page's <meta name="description"> and og:description, which search and share previews show. */
+const metas = (html) => [/<meta name="description" content="([^"]*)">/.exec(html)?.[1], /<meta property="og:description" content="([^"]*)">/.exec(html)?.[1]];
 
 /** A fully filled, synthetic shop (none of these facts is real). */
 function filled() {
@@ -54,6 +58,12 @@ function filled() {
   d.menu.confirmed = true;
   d.menu.categories[0].items[0].price = 95000;
   d.menu.categories[2].items[0].price = 180000;
+  return d;
+}
+/** filled() with a price on every dish: no fact left pending anywhere. */
+function complete() {
+  const d = filled();
+  for (const c of d.menu.categories) for (const it of c.items) it.price ??= 50000;
   return d;
 }
 
@@ -95,6 +105,51 @@ describe('the committed data/site.json (every fact still pending)', () => {
   test('no hours script block while hours are pending (the "open now" line stays the place-holder)', () => {
     assert.doesNotMatch(page(r.dist, 'index.html'), /id="hours-data"/);
   });
+  test('the must-try subtitle and the menu and find-us previews say the facts are pending', () => {
+    assert.match(page(r.dist, 'index.html'), /class="sub">[^<]*Giá đang cập nhật/);
+    assert.match(page(r.dist, 'en/index.html'), /class="sub">[^<]*Prices are coming soon/);
+    for (const [f, re] of [
+      ['thuc-don.html', /Giá đang cập nhật\.$/],
+      ['en/menu.html', /Prices coming soon\.$/],
+      ['tim-quan.html', /Thông tin đang cập nhật\.$/],
+      ['en/find-us.html', /Details coming soon\.$/],
+    ]) {
+      for (const m of metas(page(r.dist, f))) assert.match(m, re, f);
+    }
+  });
+});
+
+describe('pending copy follows the data (decision table: menu.confirmed; address, hours, phone)', () => {
+  const sub = (dist, f) => /<p class="sub">([^<]*)<\/p>/.exec(page(dist, f))[1];
+  test('menu confirmed, prices set: the must-try subtitle and the menu previews drop the pending clause', () => {
+    const r = build(complete());
+    assert.equal(r.ok, true, r.out);
+    assert.equal(sub(r.dist, 'index.html'), 'Những đĩa quán muốn bạn thử trước.');
+    assert.equal(sub(r.dist, 'en/index.html'), 'The plates we want you to try first.');
+    for (const f of ['thuc-don.html', 'en/menu.html']) for (const m of metas(page(r.dist, f))) assert.doesNotMatch(m, /cập nhật|coming soon/i, f);
+  });
+  test('menu not confirmed, every other fact set: the menu copy stays pending, the find-us previews do not', () => {
+    const d = complete();
+    d.menu.confirmed = false;
+    for (const c of d.menu.categories) for (const it of c.items) it.price = null;
+    const r = build(d);
+    assert.equal(r.ok, true, r.out);
+    assert.match(sub(r.dist, 'index.html'), /Giá đang cập nhật/);
+    for (const m of metas(page(r.dist, 'en/menu.html'))) assert.match(m, /Prices coming soon\.$/);
+    for (const m of metas(page(r.dist, 'tim-quan.html'))) assert.doesNotMatch(m, /cập nhật/);
+    for (const m of metas(page(r.dist, 'en/find-us.html'))) assert.doesNotMatch(m, /coming soon/i);
+  });
+  for (const field of ['address', 'phone', 'hours']) {
+    test(`only ${field} missing: the find-us previews stay pending`, () => {
+      const d = complete();
+      if (field === 'hours') d.hours.rows = [];
+      else d.contact[field] = null;
+      const r = build(d);
+      assert.equal(r.ok, true, r.out);
+      for (const m of metas(page(r.dist, 'tim-quan.html'))) assert.match(m, /Thông tin đang cập nhật\.$/, field);
+      for (const m of metas(page(r.dist, 'en/find-us.html'))) assert.match(m, /Details coming soon\.$/, field);
+    });
+  }
 });
 
 describe('a filled data file (synthetic facts)', () => {
@@ -130,6 +185,17 @@ describe('a filled data file (synthetic facts)', () => {
     assert.equal(ld.openingHoursSpecification.length, 2);
     assert.deepEqual(ld.openingHoursSpecification[1].dayOfWeek, ['https://schema.org/Friday', 'https://schema.org/Saturday', 'https://schema.org/Sunday']);
     assert.equal(ld.hasMenu, 'https://qa-io-vn.github.io/ocquynhmai-web/en/menu.html');
+  });
+  test('with every fact set, no page says anything is pending, meta tags included', () => {
+    const rr = build(complete());
+    assert.equal(rr.ok, true, rr.out);
+    const files = htmlFiles(rr.dist);
+    assert.equal(files.length, 9);
+    for (const f of files) {
+      const html = page(rr.dist, f);
+      assert.doesNotMatch(html, /đang cập nhật|coming soon/i, f);
+      assert.doesNotMatch(html, /class="(pending|draft)"|is-pending/, f);
+    }
   });
   test('text from the data file is escaped (a "<script>" in a fact stays text)', () => {
     const d = filled();

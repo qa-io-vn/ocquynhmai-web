@@ -89,7 +89,7 @@ await mkdir(path.join(dist, 'en'), { recursive: true });
 const used = new Set();
 const pages = [];
 for (const p of PAGE_LIST) {
-  const html = layout(data, p, p.render(data));
+  const html = layout(data, { ...p, description: p.description(data) }, p.render(data));
   pages.push([p.file, html]);
 }
 const nf = layout(data, { key: 'notfound', lang: 'vi', file: '404.html', title: `${S.vi.notFoundTitle} · ${data.site.name}`, description: S.vi.notFoundBody, notFound: true }, notFound(data));

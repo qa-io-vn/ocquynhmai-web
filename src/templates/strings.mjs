@@ -19,7 +19,8 @@ export const S = {
     closedOpensAt: 'Đang nghỉ · mở lại lúc',
     hoursPending: 'Giờ mở cửa',
     sigTitle: 'Món phải thử',
-    sigSub: 'Những đĩa quán muốn bạn thử trước. Giá đang cập nhật, chờ quán xác nhận thực đơn.',
+    sigSub: 'Những đĩa quán muốn bạn thử trước.',
+    sigSubPending: 'Những đĩa quán muốn bạn thử trước. Giá đang cập nhật, chờ quán xác nhận thực đơn.',
     priceLabel: 'Giá',
     perPlate: '/ đĩa',
     perKg: '/ kg',
@@ -81,8 +82,13 @@ export const S = {
     },
     descriptions: {
       home: 'Ốc Quỳnh Mai: quán ốc buổi tối. Ốc, sò, nghêu, cua ghẹ nấu theo cách bạn chọn; ngồi xuống, quét mã QR trên bàn để gọi món.',
-      menu: 'Thực đơn Ốc Quỳnh Mai: ốc, sò, nghêu, cua ghẹ và món nhậu, mỗi món có vài cách làm cùng giá. Giá đang cập nhật.',
+      menu: 'Thực đơn Ốc Quỳnh Mai: ốc, sò, nghêu, cua ghẹ và món nhậu, mỗi món có vài cách làm cùng giá.',
       about: 'Về Ốc Quỳnh Mai: quán ốc vỉa hè buổi tối với bàn nhựa, đĩa men, bảng giá viết phấn. Bạn chọn món, chọn cách làm, quán nấu nóng.',
+      find: 'Tìm Ốc Quỳnh Mai: địa chỉ, giờ mở cửa, chỗ gửi xe và số điện thoại của quán ốc.',
+    },
+    // used instead while the menu is not confirmed, or while the address, hours or phone are still missing
+    descriptionsPending: {
+      menu: 'Thực đơn Ốc Quỳnh Mai: ốc, sò, nghêu, cua ghẹ và món nhậu, mỗi món có vài cách làm cùng giá. Giá đang cập nhật.',
       find: 'Tìm Ốc Quỳnh Mai: địa chỉ, giờ mở cửa, chỗ gửi xe và số điện thoại của quán ốc. Thông tin đang cập nhật.',
     },
   },
@@ -103,7 +109,8 @@ export const S = {
     closedOpensAt: 'Closed · opens at',
     hoursPending: 'Opening hours',
     sigTitle: 'Must-try dishes',
-    sigSub: 'The plates we want you to try first. Prices are coming soon, once the shop confirms the menu.',
+    sigSub: 'The plates we want you to try first.',
+    sigSubPending: 'The plates we want you to try first. Prices are coming soon, once the shop confirms the menu.',
     priceLabel: 'Price',
     perPlate: '/ plate',
     perKg: '/ kg',
@@ -165,8 +172,12 @@ export const S = {
     },
     descriptions: {
       home: 'Ốc Quỳnh Mai: an evening snail bar. Snails, cockles, clams and crab cooked your way; sit down and scan the QR code on your table to order.',
-      menu: 'The Ốc Quỳnh Mai menu: snails, cockles, clams, crab and sides, each cooked several ways at the same price. Prices coming soon.',
+      menu: 'The Ốc Quỳnh Mai menu: snails, cockles, clams, crab and sides, each cooked several ways at the same price.',
       about: 'About Ốc Quỳnh Mai: an evening street-side snail bar with plastic stools, enamel plates and a chalk price board. Pick it, we cook it hot.',
+      find: 'Find Ốc Quỳnh Mai: the address, opening hours, parking and phone number of the snail bar.',
+    },
+    descriptionsPending: {
+      menu: 'The Ốc Quỳnh Mai menu: snails, cockles, clams, crab and sides, each cooked several ways at the same price. Prices coming soon.',
       find: 'Find Ốc Quỳnh Mai: the address, opening hours, parking and phone number of the snail bar. Details coming soon.',
     },
   },

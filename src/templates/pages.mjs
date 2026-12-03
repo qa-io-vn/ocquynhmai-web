@@ -77,7 +77,7 @@ function home(data, lang) {
 ${hoursData(data)}
 <section class="s" aria-labelledby="sig-title"><div class="wrap">
   <h2 id="sig-title">${t.sigTitle}</h2>
-  <p class="sub">${t.sigSub}</p>
+  <p class="sub">${data.menu.confirmed ? t.sigSub : t.sigSubPending}</p>
   <ul class="sig">${must
     .map(
       (it) => `<li class="dish">${art(lang, `dia-${it.art}.svg`, 110, { cls: 'plate', lazy: true })}<h3>${esc(lang === 'vi' ? it.vi : it.en)}</h3><p class="en" lang="${lang === 'vi' ? 'en' : 'vi'}">${esc(lang === 'vi' ? it.en : it.vi)}</p>${chips(lang, it)}${price(data, lang, it)}</li>`,
@@ -190,14 +190,23 @@ function find(data, lang) {
 
 const RENDER = { home, menu, about, find };
 
-/** Every page in both languages: { key, lang, file, title, description, render }. */
+/** Which pages' search and share snippets still wait on a fact (they say so until it is filled in). */
+const STILL_PENDING = {
+  menu: (data) => !data.menu.confirmed,
+  find: (data) => !data.contact.address || !phoneDigits(data.contact.phone) || !data.hours.rows.length,
+};
+
+/** The page's meta description and og:description, chosen from the data at build time. */
+export const description = (data, key, lang) => (STILL_PENDING[key]?.(data) ? S[lang].descriptionsPending[key] : S[lang].descriptions[key]);
+
+/** Every page in both languages: { key, lang, file, title, description(data), render(data) }. */
 export const PAGE_LIST = PAGES.flatMap((p) =>
   ['vi', 'en'].map((lang) => ({
     key: p.key,
     lang,
     file: p[lang],
     title: S[lang].titles[p.key],
-    description: S[lang].descriptions[p.key],
+    description: (data) => description(data, p.key, lang),
     render: (data) => RENDER[p.key](data, lang),
   })),
 );

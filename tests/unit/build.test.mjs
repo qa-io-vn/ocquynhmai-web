@@ -67,7 +67,7 @@ function complete() {
   return d;
 }
 
-describe('the committed data/site.json (every fact still pending)', () => {
+describe('the committed data/site.json (sample menu confirmed; contact, hours and story still empty)', () => {
   let r;
   before(() => {
     r = build(clone());
@@ -77,77 +77,69 @@ describe('the committed data/site.json (every fact still pending)', () => {
     assert.match(r.out, /Built 9 pages/);
     for (const f of ['index.html', 'thuc-don.html', 've-quan.html', 'tim-quan.html', 'en/index.html', 'en/menu.html', 'en/about.html', 'en/find-us.html', '404.html']) assert.ok(existsSync(path.join(r.dist, f)), f);
   });
-  test('no page shows a price, a phone link or a map link while the facts are pending', () => {
-    for (const f of ['index.html', 'thuc-don.html', 'tim-quan.html', 'en/index.html', 'en/menu.html']) {
+  test('no page has a phone link or a map link while those facts are missing', () => {
+    for (const f of htmlFiles(r.dist)) {
       const html = page(r.dist, f);
-      assert.doesNotMatch(html, /\d{1,3}(\.\d{3})+đ/, `${f}: a price`);
       assert.doesNotMatch(html, /href="tel:/, `${f}: a phone link`);
       assert.doesNotMatch(html, /google\.com\/maps|maps\.app\.goo\.gl/, `${f}: a map link`);
-      assert.match(html, /class="pending"/, `${f}: the marked place-holder`);
     }
   });
-  test('the menu page carries the draft notice', () => {
-    assert.match(page(r.dist, 'thuc-don.html'), /class="draft"[^>]*>Thực đơn và giá đang cập nhật/);
-    assert.match(page(r.dist, 'en/menu.html'), /class="draft"[^>]*>Menu and prices are coming soon/);
-  });
-  test('the structured data says only what is known: a Restaurant with no address, phone, hours or menu', () => {
+  test('the structured data says only what is known: a Restaurant with its menu, no address, phone or hours', () => {
     const ld = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(page(r.dist, 'index.html'))[1]);
     assert.equal(ld['@type'], 'Restaurant');
     assert.equal(ld.name, 'Ốc Quỳnh Mai');
-    for (const k of ['address', 'telephone', 'openingHoursSpecification', 'hasMenu', 'hasMap', 'priceRange']) assert.equal(ld[k], undefined, k);
+    assert.equal(ld.slogan, 'Ốc, sò, nghêu, cua ghẹ – nấu theo cách bạn chọn.');
+    for (const k of ['address', 'telephone', 'openingHoursSpecification', 'hasMap', 'priceRange']) assert.equal(ld[k], undefined, k);
   });
-  test('the home page explains table-QR ordering and has no order button or ordering address', () => {
-    const html = page(r.dist, 'index.html');
-    assert.match(html, /Quét mã QR trên bàn/);
-    assert.match(html, /Website không nhận đơn/);
-    assert.doesNotMatch(html, /Đặt món|Gọi món ngay|order\.|\/order|zalo\.me/i);
+  test('no order button or ordering address anywhere', () => {
+    for (const f of htmlFiles(r.dist)) assert.doesNotMatch(page(r.dist, f), /Đặt món|order\.[a-z]|\/order|zalo\.me/i, f);
   });
-  test('no hours script block while hours are pending (the "open now" line stays the place-holder)', () => {
-    assert.doesNotMatch(page(r.dist, 'index.html'), /id="hours-data"/);
+  test('no hours script block while hours are missing', () => {
+    for (const f of htmlFiles(r.dist)) assert.doesNotMatch(page(r.dist, f), /id="hours-data"/, f);
   });
-  test('the must-try subtitle and the menu and find-us previews say the facts are pending', () => {
-    assert.match(page(r.dist, 'index.html'), /class="sub">[^<]*Giá đang cập nhật/);
-    assert.match(page(r.dist, 'en/index.html'), /class="sub">[^<]*Prices are coming soon/);
-    for (const [f, re] of [
-      ['thuc-don.html', /Giá đang cập nhật\.$/],
-      ['en/menu.html', /Prices coming soon\.$/],
-      ['tim-quan.html', /Thông tin đang cập nhật\.$/],
-      ['en/find-us.html', /Details coming soon\.$/],
-    ]) {
-      for (const m of metas(page(r.dist, f))) assert.match(m, re, f);
-    }
+  test('the previews (meta description, og:description) say nothing is pending', () => {
+    for (const f of htmlFiles(r.dist)) for (const m of metas(page(r.dist, f))) assert.doesNotMatch(m, /cập nhật|coming soon/i, f);
+    for (const m of metas(page(r.dist, 'tim-quan.html'))) assert.match(m, /quán sẽ đăng sớm/);
+    for (const m of metas(page(r.dist, 'thuc-don.html'))) assert.doesNotMatch(m, /đăng sớm/);
   });
 });
 
-describe('pending copy follows the data (decision table: menu.confirmed; address, hours, phone)', () => {
-  const sub = (dist, f) => /<p class="sub">([^<]*)<\/p>/.exec(page(dist, f))[1];
-  test('menu confirmed, prices set: the must-try subtitle and the menu previews drop the pending clause', () => {
-    const r = build(complete());
-    assert.equal(r.ok, true, r.out);
-    assert.equal(sub(r.dist, 'index.html'), 'Những đĩa quán muốn bạn thử trước.');
-    assert.equal(sub(r.dist, 'en/index.html'), 'The plates we want you to try first.');
-    for (const f of ['thuc-don.html', 'en/menu.html']) for (const m of metas(page(r.dist, f))) assert.doesNotMatch(m, /cập nhật|coming soon/i, f);
-  });
-  test('menu not confirmed, every other fact set: the menu copy stays pending, the find-us previews do not', () => {
+describe('the previews follow the data (decision table: menu.confirmed, ordering.live; which find-us facts are known)', () => {
+  test('menu not confirmed: the menu preview says it will be posted soon', () => {
     const d = complete();
     d.menu.confirmed = false;
     for (const c of d.menu.categories) for (const it of c.items) it.price = null;
     const r = build(d);
     assert.equal(r.ok, true, r.out);
-    assert.match(sub(r.dist, 'index.html'), /Giá đang cập nhật/);
-    for (const m of metas(page(r.dist, 'en/menu.html'))) assert.match(m, /Prices coming soon\.$/);
-    for (const m of metas(page(r.dist, 'tim-quan.html'))) assert.doesNotMatch(m, /cập nhật/);
-    for (const m of metas(page(r.dist, 'en/find-us.html'))) assert.doesNotMatch(m, /coming soon/i);
+    for (const m of metas(page(r.dist, 'thuc-don.html'))) assert.match(m, /quán sẽ đăng sớm\.$/);
+    for (const m of metas(page(r.dist, 'en/menu.html'))) assert.match(m, /posted soon\.$/);
   });
-  for (const field of ['address', 'phone', 'hours']) {
-    test(`only ${field} missing: the find-us previews stay pending`, () => {
-      const d = complete();
-      if (field === 'hours') d.hours.rows = [];
-      else d.contact[field] = null;
-      const r = build(d);
+  test('ordering live: the home title and preview name table-QR ordering; not live: they do not', () => {
+    const d = complete();
+    d.ordering = { live: true };
+    const on = build(d);
+    assert.equal(on.ok, true, on.out);
+    assert.match(page(on.dist, 'index.html'), /<title>Ốc Quỳnh Mai · Quán ốc, gọi món tại bàn bằng QR<\/title>/);
+    for (const m of metas(page(on.dist, 'index.html'))) assert.match(m, /quét mã QR trên bàn/);
+    d.ordering.live = false;
+    const off = build(d);
+    assert.doesNotMatch(page(off.dist, 'index.html'), /<title>[^<]*QR/);
+    for (const m of metas(page(off.dist, 'en/index.html'))) assert.doesNotMatch(m, /QR|scan/i);
+  });
+  const cases = [
+    ['everything', (d) => d, /địa chỉ, giờ mở cửa, số điện thoại và chỗ gửi xe của quán ốc/],
+    ['only the address', (d) => ((d.hours.rows = []), (d.contact.phone = null), (d.contact.parking = null), d), /Tìm Ốc Quỳnh Mai: địa chỉ của quán ốc\./],
+    ['no address', (d) => ((d.contact.address = null), (d.contact.mapsLink = null), d), /giờ mở cửa, số điện thoại và chỗ gửi xe/],
+    ['nothing', (d) => ((d.contact = Object.fromEntries(Object.keys(d.contact).map((k) => [k, null]))), (d.hours.rows = []), d), /quán sẽ đăng sớm tại trang này\.$/],
+  ];
+  for (const [name, change, re] of cases) {
+    test(`find-us preview, ${name} known: it names only what the page shows`, () => {
+      const r = build(change(complete()));
       assert.equal(r.ok, true, r.out);
-      for (const m of metas(page(r.dist, 'tim-quan.html'))) assert.match(m, /Thông tin đang cập nhật\.$/, field);
-      for (const m of metas(page(r.dist, 'en/find-us.html'))) assert.match(m, /Details coming soon\.$/, field);
+      for (const m of metas(page(r.dist, 'tim-quan.html'))) {
+        assert.match(m, re, name);
+        assert.ok(m.length > 60 && m.length < 200, `${name}: ${m.length}`);
+      }
     });
   }
 });
@@ -214,7 +206,9 @@ describe('a filled data file (synthetic facts)', () => {
 
 describe('the build refuses data that would show a wrong or made-up fact (decision table)', () => {
   const cases = [
-    ['a price while the menu is not confirmed', (d) => (d.menu.categories[0].items[0].price = 95000), /menu\.confirmed is false/],
+    ['a price while the menu is not confirmed', (d) => (d.menu.confirmed = false), /menu\.confirmed is false/],
+    ['a menu note without English', (d) => (d.menu.note = { vi: 'Giá tham khảo.' }), /menu.note/],
+    ['ordering.live as text', (d) => (d.ordering = { live: 'true' }), /ordering.live/],
     ['a price that is not whole thousands', (d) => ((d.menu.confirmed = true), (d.menu.categories[0].items[0].price = 95500)), /whole number of đồng/],
     ['a price of 0', (d) => ((d.menu.confirmed = true), (d.menu.categories[0].items[0].price = 0)), /whole number of đồng/],
     ['a price as text', (d) => ((d.menu.confirmed = true), (d.menu.categories[0].items[0].price = '95k')), /whole number of đồng/],

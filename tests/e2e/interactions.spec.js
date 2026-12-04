@@ -82,14 +82,14 @@ test.describe('menu page', () => {
     await expect(page.locator('.side a.on')).toHaveText('Cua ghẹ');
   });
 
-  test('every dish shows its cooking styles with the favourite marked, and no price yet', async ({ page }) => {
+  test('every dish shows its cooking styles with the favourite marked, and its price', async ({ page }) => {
     await page.goto('thuc-don.html');
     const rows = page.locator('.row');
     expect(await rows.count()).toBe(14);
     const first = rows.first();
     await expect(first.locator('h3')).toHaveText('Ốc hương');
     await expect(first.locator('.chips li.top')).toHaveText('Xào bơ tỏi (cách hay gọi nhất)');
-    await expect(first.locator('.price')).toHaveText(/Giá:\s*đang cập nhật/);
+    await expect(first.locator('.price')).toHaveText(/^120\.000đ\s*\/ đĩa$/);
   });
 
   test('on a phone the group links stay at the top while scrolling', async ({ page }) => {

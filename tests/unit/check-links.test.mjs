@@ -42,9 +42,9 @@ describe('check-links', () => {
     assert.match(r.out, /9 pages/);
   });
   test('a missing drawing', () => {
-    const r = spoiled((d) => rmSync(path.join(d, 'assets', 'art', 'qr-mau.svg')));
+    const r = spoiled((d) => rmSync(path.join(d, 'assets', 'art', 'dia-oc.svg')));
     assert.equal(r.ok, false);
-    assert.match(r.out, /missing file assets\/art\/qr-mau\.svg/);
+    assert.match(r.out, /missing file assets\/art\/dia-oc\.svg/);
   });
   test('a root-absolute link (breaks under /ocquynhmai-web/)', () => {
     const r = spoiled((d) => edit(d, 'thuc-don.html', 'href="index.html"', 'href="/index.html"'));

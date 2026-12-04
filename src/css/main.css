@@ -35,6 +35,13 @@ body {
   background: var(--surface);
   -webkit-font-smoothing: antialiased;
   min-width: 320px;
+  /* a short page (find us before the shop gives its address) keeps the footer at the bottom, no blank band under it */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body > main {
+  flex: 1 0 auto;
 }
 img {
   display: block;
@@ -87,17 +94,6 @@ main:focus {
   padding: 0 24px;
 }
 
-/* the marked place-holder for a fact the shop has not given yet */
-.pending {
-  display: inline-block;
-  background: var(--phan);
-  color: var(--bang);
-  border-radius: 4px;
-  padding: 0 6px;
-  font-weight: 800;
-  font-size: 0.92em;
-  line-height: 1.45;
-}
 
 /* buttons */
 .btn {
@@ -268,8 +264,7 @@ main:focus {
   border-radius: 50%;
   background: #b5cf5a;
 }
-.open.is-closed .dot,
-.open.is-pending .dot {
+.open.is-closed .dot {
   background: var(--phan);
 }
 .art {
@@ -385,11 +380,6 @@ section.s {
   color: var(--ink-muted);
   font-weight: 600;
 }
-.price.is-pending {
-  color: var(--ink-muted);
-  font-size: 14px;
-  font-weight: 600;
-}
 
 /* QR ordering */
 .qr {
@@ -498,6 +488,12 @@ section.s {
   grid-template-columns: 1fr 1.3fr;
   gap: 28px;
 }
+.info.one {
+  grid-template-columns: 1fr;
+}
+.info + .contact {
+  margin-top: 28px;
+}
 .info h2 {
   margin-bottom: 14px;
 }
@@ -517,7 +513,6 @@ section.s {
   text-align: right;
   font-weight: 700;
 }
-.hours-pending,
 .addr {
   font-size: 17px;
   margin-top: 12px;
@@ -555,7 +550,18 @@ section.s {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
-  margin-top: 28px;
+}
+.contact-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.contact-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.contact-1 {
+  grid-template-columns: minmax(0, 360px);
+}
+#visit-title {
+  margin-bottom: 22px;
 }
 .contact .card {
   padding: 18px;
@@ -628,15 +634,6 @@ section.s {
   color: var(--ink-muted);
   font-size: 17px;
   margin-top: 4px;
-}
-.draft {
-  background: var(--warning-soft);
-  color: var(--ink);
-  border-left: 6px solid var(--phan);
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin-bottom: 24px;
-  font-weight: 600;
 }
 .menu-l {
   display: grid;
@@ -743,6 +740,9 @@ section.s {
   gap: 18px;
   padding-bottom: 64px;
 }
+.vals-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
 .vals .card {
   display: flex;
   flex-direction: column;
@@ -759,6 +759,12 @@ section.s {
   grid-template-columns: 1.4fr 1fr;
   gap: 28px;
   padding-bottom: 64px;
+}
+.find.one {
+  grid-template-columns: minmax(0, 560px);
+}
+.find .card .open {
+  margin: 0 0 16px;
 }
 .find .map.big {
   min-height: 460px;
@@ -782,6 +788,72 @@ section.s {
   display: grid;
   gap: 10px;
   margin-top: 22px;
+}
+
+/* the menu's one-line price note */
+.menu-note {
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.page-h .menu-note {
+  font-size: 14px;
+  margin-top: 8px;
+}
+.sig-note {
+  margin-top: 16px;
+}
+
+/* a page whose facts are not given yet: one calm line beside a drawing on the chalkboard, so it is never a blank band */
+.soon-box {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 28px;
+  align-items: stretch;
+  padding-bottom: 72px;
+}
+.soon {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  align-self: center;
+  background: var(--surface-sunken);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.soon img {
+  width: 72px;
+  flex: none;
+}
+.soon-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 16px;
+  color: var(--accent);
+}
+.sign-box {
+  background: var(--bang);
+  color: var(--men);
+  border-radius: 12px;
+  padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.sign-box .ways-strip {
+  margin-top: 4px;
+}
+.sign-box img {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
 }
 .nf {
   text-align: center;
@@ -921,10 +993,28 @@ section.s {
   .qr .wrap,
   .info,
   .about,
-  .find {
+  .find,
+  .find.one,
+  .soon-box,
+  .vals-2 {
     grid-template-columns: 1fr;
   }
-  .contact {
+  .soon-box {
+    gap: 16px;
+    padding-bottom: 44px;
+  }
+  .soon {
+    font-size: 17px;
+    padding: 18px;
+  }
+  .soon img {
+    width: 56px;
+  }
+  .sign-box {
+    padding: 24px 16px;
+  }
+  .contact,
+  .contact-3 {
     grid-template-columns: 1fr 1fr;
   }
   .foot {
@@ -1003,7 +1093,9 @@ section.s {
   .tent {
     padding: 16px;
   }
-  .contact {
+  .contact,
+  .contact-3,
+  .contact-2 {
     grid-template-columns: 1fr;
   }
   .row {

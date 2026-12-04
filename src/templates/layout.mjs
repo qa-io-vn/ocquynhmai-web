@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { esc, safeJson, PAGES, LANGS, href, asset, rootOf, mapsUrl, phoneDigits, pending, fact } from './lib.mjs';
+import { esc, safeJson, PAGES, LANGS, href, asset, rootOf, mapsUrl, phoneDigits, filled } from './lib.mjs';
+import { description } from './pages.mjs';
 import { S } from './strings.mjs';
 
 /** The width and height written in each drawing in src/art/, so every <img> gets its real proportions. */
@@ -42,7 +43,7 @@ export function restaurantJsonLd(data, lang) {
     '@type': 'Restaurant',
     name: data.site.name,
     slogan: data.tagline[lang],
-    description: S[lang].descriptions.home,
+    description: description(data, 'home', lang),
     url: page('home'),
     image: base + data.site.ogImage,
     logo: base + 'assets/art/dau-hieu.svg',
@@ -74,12 +75,10 @@ function langSwitch(page, lang) {
   ).join('')}</div>`;
 }
 
-/** "Chỉ đường": the shop's map when known, else the find-us page. */
+/** "Chỉ đường": the shop's map, or nothing at all while there is neither a map link nor an address. */
 function directions(data, lang, cls) {
   const maps = mapsUrl(data.contact);
-  return maps
-    ? `<a class="${cls}" href="${esc(maps)}" rel="noopener" target="_blank">${S[lang].directions}<span class="sr-only"> (Google Maps)</span></a>`
-    : `<a class="${cls}" href="${href('find', lang)}">${S[lang].directions}</a>`;
+  return maps ? `<a class="${cls}" href="${esc(maps)}" rel="noopener" target="_blank">${S[lang].directions}<span class="sr-only"> (Google Maps)</span></a>` : '';
 }
 
 function header(data, page, lang) {
@@ -102,11 +101,17 @@ function footer(data, page, lang) {
   const c = data.contact;
   const links = PAGES.map((p) => `<li><a href="${href(p.key, lang)}">${t.nav[p.key]}</a></li>`).join('');
   const phone = phoneDigits(c.phone);
+  // the legal line: only the parts the shop has given, nothing at all while none is
+  const legal = [
+    filled(c.legalName) ? `${t.legalName} ${esc(c.legalName.trim().replace(/^Hộ kinh doanh\s+/i, ''))}` : '',
+    filled(c.address) ? `${t.address}: ${esc(c.address)}` : '',
+    phone ? `${t.phone}: <a href="tel:${phone}">${esc(c.phone)}</a>` : '',
+  ].filter(Boolean);
   return `<footer class="site-footer">
   <div class="wrap foot">
     <div class="foot-brand">${art(lang, 'chu-nen-toi.svg', 260, { alt: data.site.name, lazy: true })}<p>${esc(data.tagline[lang])}</p></div>
     <ul class="foot-links" aria-label="${t.footerNav}">${links}</ul>
-    <p class="legal">${t.legalName}: ${fact(data, lang, c.legalName)} · ${t.address}: ${fact(data, lang, c.address)} · ${t.phone}: ${phone ? `<a href="tel:${phone}">${esc(c.phone)}</a>` : pending(data, lang)}</p>
+    ${legal.length ? `<p class="legal">${legal.join(' · ')}</p>` : ''}
   </div>
 </footer>`;
 }

@@ -25,24 +25,50 @@ export const href = (key, fromLang, toLang = fromLang) => posix.relative(fromLan
 /** Relative path from a page in `lang` to a file under dist/assets/. */
 export const asset = (lang, file) => `${rootOf(lang)}assets/${file}`;
 
-/** The marked place-holder for a fact the shop has not given yet: never a made-up value. */
-export const pending = (data, lang) => `<span class="pending">${esc(data.pending[lang])}</span>`;
-/** A fact if it is known, else the place-holder. */
-export const fact = (data, lang, value) => (value === null || value === undefined || value === '' ? pending(data, lang) : esc(value));
+/**
+ * A design place-holder such as [ĐỊA CHỈ THẬT] or [SĐT]: capitals, digits and spaces in square brackets.
+ * Such a value counts as "not given yet", exactly like null: the page leaves the block out.
+ */
+export const PLACEHOLDER = /\[[\p{Lu}\d][\p{Lu}\d\s.…]*\]/u;
+/** True when a value is set and holds no place-holder: null, undefined, '', '   ' and "[SĐT]" are all "not given". */
+export const filled = (v) => v !== null && v !== undefined && typeof v !== 'object' && String(v).trim() !== '' && !PLACEHOLDER.test(String(v));
 
-/** 95000 -> "95.000đ"; null -> null (the caller shows the place-holder). */
+/** 95000 -> "95.000đ"; null -> null (the template then leaves the price out). */
 export const formatPrice = (p) => (Number.isInteger(p) ? `${p.toLocaleString('de-DE')}đ` : null);
 
 /** A Vietnamese phone number as typed by the shop ("0912 345 678", "+84 912 345 678"), or null. */
 export const PHONE_RE = /^(\+84|0)[0-9 .]{8,13}$/;
-export const phoneDigits = (phone) => (typeof phone === 'string' && PHONE_RE.test(phone.trim()) ? phone.replace(/[ .]/g, '') : null);
+export const phoneDigits = (phone) => (filled(phone) && PHONE_RE.test(phone.trim()) ? phone.replace(/[ .]/g, '') : null);
 
-/** The directions link: the shop's own Google Maps link, else a Maps search for the address, else null. */
+/** The directions link: the shop's own Google Maps link, else a Maps search for the address, else null (no button). */
 export function mapsUrl(contact) {
-  if (contact.mapsLink) return contact.mapsLink;
-  if (contact.address) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`;
+  if (filled(contact.mapsLink)) return contact.mapsLink;
+  if (filled(contact.address)) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`;
   return null;
 }
 
 /** Every dish of the menu, flat. */
 export const allItems = (data) => data.menu.categories.flatMap((c) => c.items);
+
+/** Is table-QR ordering live? Off unless data/site.json says "ordering": { "live": true }. */
+export const orderingLive = (data) => data.ordering?.live === true;
+
+/** Which facts are known; a block of the page is shown only when its facts are (never a "coming soon" tag). */
+export function known(data) {
+  const c = data.contact;
+  return {
+    address: filled(c.address),
+    maps: mapsUrl(c) !== null,
+    phone: phoneDigits(c.phone) !== null,
+    zalo: filled(c.zaloOa),
+    facebook: filled(c.facebook),
+    parking: filled(c.parking),
+    legalName: filled(c.legalName),
+    hours: data.hours.rows.length > 0,
+    holidays: !!(data.hours.holidays && filled(data.hours.holidays.vi)),
+    story: !!(data.story && filled(data.story.vi)),
+    menu: data.menu.confirmed === true && allItems(data).length > 0,
+    mustTry: data.menu.confirmed === true && data.mustTry.length > 0,
+    ordering: orderingLive(data),
+  };
+}

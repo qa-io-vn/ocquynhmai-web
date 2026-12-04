@@ -101,10 +101,9 @@ test.describe('openState decision table (shop hours, overnight rows)', () => {
 });
 
 test.describe('the "open now" line on the home page', () => {
-  test('while the hours are pending it shows the marked place-holder, not a guess', async ({ page }) => {
+  test('while the shop has not given its hours there is no line at all, not a guess or a tag', async ({ page }) => {
     await page.goto('index.html');
-    await expect(page.locator('.hero .open')).toHaveText(/Giờ mở cửa:\s*đang cập nhật/);
-    await expect(page.locator('[data-hours-status]')).toHaveCount(0);
+    await expect(page.locator('.hero .open, [data-hours-status], #hours-data')).toHaveCount(0);
   });
 
   /** The page as it will be once the shop gives its hours (the build writes these two elements then). */
@@ -114,8 +113,8 @@ test.describe('the "open now" line on the home page', () => {
       const res = await route.fetch();
       const t = lang === 'vi' ? ['Đang mở · đến', 'Đang nghỉ · mở lại lúc'] : ['Open now · until', 'Closed · opens at'];
       const html = (await res.text()).replace(
-        /<p class="open is-pending">[\s\S]*?<\/p>/,
-        `<p class="open" data-hours-status data-open-until="${t[0]}" data-closed-opens="${t[1]}" hidden><span class="dot" aria-hidden="true"></span><span data-text></span></p>`,
+        /(<div class="cta">[\s\S]*?<\/div>)/,
+        `$1<p class="open" data-hours-status data-open-until="${t[0]}" data-closed-opens="${t[1]}" hidden><span class="dot" aria-hidden="true"></span><span data-text></span></p>`,
       ).replace('</main>', `<script type="application/json" id="hours-data">${JSON.stringify(ROWS)}</script></main>`);
       await route.fulfill({ response: res, body: html });
     });
@@ -141,7 +140,7 @@ test.describe('the "open now" line on the home page', () => {
   test('a broken hours block leaves the line hidden and throws nothing', async ({ page, problems }) => {
     await page.route('**/index.html', async (route) => {
       const res = await route.fetch();
-      const html = (await res.text()).replace(/<p class="open is-pending">[\s\S]*?<\/p>/, '<p class="open" data-hours-status hidden><span data-text></span></p>').replace('</main>', '<script type="application/json" id="hours-data">{not json</script></main>');
+      const html = (await res.text()).replace(/(<div class="cta">[\s\S]*?<\/div>)/, '$1<p class="open" data-hours-status hidden><span data-text></span></p>').replace('</main>', '<script type="application/json" id="hours-data">{not json</script></main>');
       await route.fulfill({ response: res, body: html });
     });
     await page.goto('index.html');

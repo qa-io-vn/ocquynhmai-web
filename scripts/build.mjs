@@ -24,12 +24,12 @@ const fail = (msg) => {
 
 /** Refuses data that would put a wrong or made-up fact on the page (the tests drive it through SITE_DATA). */
 function validate(d) {
-  for (const k of ['site', 'pending', 'tagline', 'kicker', 'contact', 'hours', 'menu', 'mustTry']) if (d[k] === undefined) fail(`missing "${k}"`);
+  for (const k of ['site', 'tagline', 'kicker', 'contact', 'hours', 'menu', 'mustTry']) if (d[k] === undefined) fail(`missing "${k}"`);
   if (!/^https:\/\/[^/]+\/(.*\/)?$/.test(d.site.baseUrl)) fail('site.baseUrl must be an https URL ending with /');
   if (!/^\/(.*\/)?$/.test(d.site.basePath)) fail('site.basePath must start and end with /');
   if (!new URL(d.site.baseUrl).pathname.endsWith(d.site.basePath)) fail('site.baseUrl must end with site.basePath');
   if (!HHMM.test(d.site.darkFrom) || !HHMM.test(d.site.darkTo)) fail('site.darkFrom and site.darkTo must be HH:MM');
-  for (const k of ['pending', 'tagline', 'kicker']) if (!isPair(d[k])) fail(`${k} needs "vi" and "en" texts`);
+  for (const k of ['tagline', 'kicker']) if (!isPair(d[k])) fail(`${k} needs "vi" and "en" texts`);
 
   const c = d.contact;
   for (const k of ['address', 'mapsLink', 'phone', 'zaloOa', 'facebook', 'parking', 'legalName']) {
@@ -56,6 +56,8 @@ function validate(d) {
   if (d.hours.holidays !== null && !isPair(d.hours.holidays)) fail('hours.holidays must be null or { vi, en }');
   if (d.story !== null && d.story !== undefined && !isPair(d.story)) fail('story must be null or { vi, en }');
 
+  if (d.ordering !== undefined && (typeof d.ordering !== 'object' || d.ordering === null || typeof d.ordering.live !== 'boolean')) fail('ordering.live must be true or false (true only once table-QR ordering really works at the shop)');
+  if (d.menu.note !== undefined && d.menu.note !== null && !isPair(d.menu.note)) fail('menu.note must be null or { vi, en }');
   if (typeof d.menu.confirmed !== 'boolean') fail('menu.confirmed must be true or false');
   if (!Array.isArray(d.menu.ways) || !d.menu.ways.every(isText)) fail('menu.ways must be a list of texts');
   const ids = new Set();
@@ -89,7 +91,7 @@ await mkdir(path.join(dist, 'en'), { recursive: true });
 const used = new Set();
 const pages = [];
 for (const p of PAGE_LIST) {
-  const html = layout(data, { ...p, description: p.description(data) }, p.render(data));
+  const html = layout(data, { ...p, title: p.title(data), description: p.description(data) }, p.render(data));
   pages.push([p.file, html]);
 }
 const nf = layout(data, { key: 'notfound', lang: 'vi', file: '404.html', title: `${S.vi.notFoundTitle} · ${data.site.name}`, description: S.vi.notFoundBody, notFound: true }, notFound(data));

@@ -1,60 +1,36 @@
-// What the page says: the kit's design, the placeholders for facts the shop has not given, and table-QR ordering
-// explained with no order button (no ordering address exists yet).
+// What the page says: the kit's design; facts the shop has not given are left out (not tagged); table-QR ordering is
+// not offered while data/site.json has ordering.live = false.
 import { readFileSync } from 'node:fs';
 import { test, expect, PAGES } from './fixtures.js';
 
 const THEME = JSON.parse(readFileSync(new URL('../../data/theme.json', import.meta.url), 'utf8'));
 
-test.describe('facts the shop has not given yet are marked, never made up', () => {
+test.describe('facts the shop has not given yet are left out, never made up', () => {
   for (const p of PAGES) {
-    test(`${p.file}: no price, no phone number, no address; the place-holder is visible`, async ({ page }) => {
+    test(`${p.file}: no phone number, no address, no "sample" value`, async ({ page }) => {
       await page.goto(p.file);
       const text = await page.locator('body').innerText();
-      expect(text).not.toMatch(/\d{1,3}(\.\d{3})+\s?đ/); // 95.000đ
       expect(text).not.toMatch(/\b0\d{2}[ .]?\d{3}[ .]?\d{3,4}\b/); // 0912 345 678
-      expect(text).not.toMatch(/mẫu|sample/i); // nothing on screen is a "sample" value
-      await expect(page.locator('footer .pending').first()).toBeVisible();
+      expect(text).not.toMatch(/mẫu|sample/i);
       await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
-      const pending = p.lang === 'vi' ? 'đang cập nhật' : 'coming soon';
-      expect(text).toContain(pending);
+      await expect(page.locator('footer .legal')).toHaveCount(0);
     });
   }
 
-  test('the find page says why the directions and call buttons are missing', async ({ page }) => {
-    await page.goto('tim-quan.html');
-    for (const label of ['Địa chỉ', 'Giờ mở cửa', 'Điện thoại', 'Gửi xe']) await expect(page.locator('dl')).toContainText(label);
-    await expect(page.locator('.find dd .pending')).toHaveCount(4);
-    await expect(page.locator('.find .note')).toHaveText('Nút chỉ đường và gọi quán sẽ hiện khi quán có địa chỉ và số điện thoại.');
-    await expect(page.getByRole('link', { name: 'Chỉ đường Google Maps' })).toHaveCount(0);
-  });
-
-  test('"Chỉ đường" leads to the find page while there is no map link', async ({ page }) => {
+  test('the home page has no visit section while hours, address and contacts are missing', async ({ page }) => {
     await page.goto('index.html');
-    await expect(page.locator('.nav-panel .btn')).toHaveAttribute('href', 'tim-quan.html');
-  });
-
-  test('the drawn map and the sample QR are labelled as illustrations', async ({ page }) => {
-    await page.goto('index.html');
-    await expect(page.locator('.map img')).toHaveAttribute('alt', /minh họa, chưa phải vị trí thật/);
-    await expect(page.locator('.tent')).toHaveAttribute('aria-label', /Mã mẫu, không quét được/);
-    await expect(page.locator('.tent-fig figcaption')).toHaveText('Hình minh họa. Mã thật nằm trên từng bàn ở quán.');
+    await expect(page.locator('#visit-title, #hours-title')).toHaveCount(0);
+    await expect(page.locator('.hero .cta .btn')).toHaveCount(1);
+    await expect(page.locator('.hero .cta .btn')).toHaveText('Xem thực đơn');
   });
 });
 
-test.describe('table-QR ordering', () => {
-  test('the home page explains "scan the QR code on the table" in three steps', async ({ page }) => {
-    await page.goto('index.html');
-    await expect(page.getByRole('heading', { name: 'Gọi món tại bàn bằng QR' })).toBeVisible();
-    const steps = page.locator('.steps li');
-    await expect(steps).toHaveCount(3);
-    await expect(steps.nth(0)).toContainText('Quét mã QR trên bàn');
-    await expect(steps.nth(2)).toContainText('Trả tiền tại quầy khi về');
-    await expect(page.locator('.qr .note')).toContainText('Website không nhận đơn');
-  });
-
+test.describe('table-QR ordering is not live yet', () => {
   for (const p of PAGES) {
-    test(`${p.file}: no order button, no form, no ordering address`, async ({ page }) => {
+    test(`${p.file}: no QR-ordering section or claim, no order button, no form, no ordering address`, async ({ page }) => {
       await page.goto(p.file);
+      await expect(page.locator('#goi-mon, .tent, .steps')).toHaveCount(0);
+      expect(await page.locator('body').innerText()).not.toMatch(/quét mã|scan the (qr )?code|gọi món (tại|ngay tại) bàn|order (right )?at your table/i);
       await expect(page.locator('form, input, textarea, select')).toHaveCount(0);
       const names = await page.locator('a, button').evaluateAll((els) => els.map((e) => (e.textContent || '').trim()));
       for (const n of names) expect(n, n).not.toMatch(/^(đặt món|gọi món ngay|đặt hàng|order now|order online|giỏ hàng)$/i);
@@ -80,7 +56,7 @@ test.describe('the kit: Biển Sơn Tay', () => {
     expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(247, 241, 227)');
     await expect(page.locator('.hero img.neon')).toHaveAttribute('src', 'assets/art/dau-hieu-neon.svg');
     await expect(page.locator('.hero img.sign')).toHaveAttribute('src', 'assets/art/bien-hieu-dong-phu.svg');
-    await expect(page.locator('.hero h1')).toHaveText('Ốc nóng, ngồi tới khuya.');
+    await expect(page.locator('.hero h1')).toHaveText('Ốc, sò, nghêu, cua ghẹ – nấu theo cách bạn chọn.');
   });
 
   test('the neon mark appears only in the dark hero (kit rule)', async ({ page }) => {
@@ -97,13 +73,8 @@ test.describe('the kit: Biển Sơn Tay', () => {
     await expect(page.locator('header .logo')).toHaveAccessibleName('Home, Ốc Quỳnh Mai');
   });
 
-  test('prices would use the single accent colour (Đỏ ớt) and the favourite dot is Vỏ chanh', async ({ page }) => {
+  test('prices use the single accent colour (Đỏ ớt) and the favourite dot is Vỏ chanh', async ({ page }) => {
     await page.goto('thuc-don.html');
-    await page.evaluate(() => {
-      const p = document.querySelector('.row .price');
-      p.className = 'price';
-      p.textContent = '95.000đ';
-    });
     expect(await page.locator('.row .price').first().evaluate((e) => getComputedStyle(e).color)).toBe('rgb(180, 35, 24)');
     expect(await page.locator('.chips li.top').first().evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe('rgb(198, 218, 60)');
   });

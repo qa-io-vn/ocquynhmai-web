@@ -61,7 +61,7 @@ test.describe('keyboard', () => {
       seen.push(info.text);
       expect(info.outline, info.text).toBe('solid');
     }
-    for (const t of ['Trang chủ', 'Thực đơn', 'Về quán', 'Tìm quán', 'Chỉ đường']) expect(seen.join('|')).toContain(t);
+    for (const t of ['Trang chủ', 'Thực đơn', 'Về quán', 'Tìm quán']) expect(seen.join('|')).toContain(t);
   });
 
   test('touch targets in the header and the menu are at least 44 px tall', async ({ page }) => {

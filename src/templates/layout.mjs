@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { esc, safeJson, PAGES, LANGS, href, asset, rootOf, mapsUrl, phoneDigits, filled } from './lib.mjs';
+import { esc, safeJson, PAGES, LANGS, href, asset, rootOf, mapsUrl, phoneDigits, filled, known, allItems, formatPrice, dishId } from './lib.mjs';
 import { description } from './pages.mjs';
 import { S } from './strings.mjs';
 
@@ -27,6 +27,8 @@ export const CSP = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self'",
+  "font-src 'self'",
+  "manifest-src 'self'",
   "connect-src 'none'",
   "form-action 'none'",
   "base-uri 'self'",
@@ -81,18 +83,56 @@ function directions(data, lang, cls) {
   return maps ? `<a class="${cls}" href="${esc(maps)}" rel="noopener" target="_blank">${S[lang].directions}<span class="sr-only"> (Google Maps)</span></a>` : '';
 }
 
+/** The dish search: a button in the header and a panel; site.js fills the results from the #dish-index data. */
+function search(data, lang) {
+  if (!known(data).menu) return '';
+  const t = S[lang].search;
+  return `<button class="search-btn" type="button" aria-expanded="false" aria-controls="dish-search" data-open="${t.open}" data-close="${t.close}"><span class="sr-only">${t.open}</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>`;
+}
+function searchPanel(data, page, lang) {
+  if (!known(data).menu) return '';
+  const t = S[lang].search;
+  const menuHref = href('menu', lang);
+  const index = allItems(data).map((it) => ({ vi: it.vi, en: it.en, p: formatPrice(it.price), u: it.unit === 'kg' ? S[lang].perKg : '', h: `${page.key === 'menu' && !page.notFound ? '' : menuHref}#${dishId(it)}`, a: asset(lang, `art/dia-${it.art}.svg`) }));
+  return `<div class="search-panel" id="dish-search" role="search" hidden>
+  <div class="wrap"><label class="sr-only" for="dish-q">${t.label}</label><input id="dish-q" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t.placeholder)}" aria-describedby="dish-hint"><p class="hint" id="dish-hint">${t.hint}</p>
+  <p class="count" aria-live="polite" data-none="${esc(t.none)}" data-unit="${t.count}"></p><ul class="hits"></ul></div>
+</div>
+<script type="application/json" id="dish-index">${safeJson(index)}</script>`;
+}
+
+/** The floating contact button: only the channels the shop has given; no button at all while there is none. */
+function fab(data, lang) {
+  const t = S[lang].fab;
+  const c = data.contact;
+  const k = known(data);
+  const phone = phoneDigits(c.phone);
+  const maps = mapsUrl(c);
+  const ext = (u, label) => `<li><a href="${esc(u)}" rel="noopener" target="_blank">${label}</a></li>`;
+  const items = [
+    phone ? `<li><a href="tel:${phone}">${t.call}</a></li>` : '',
+    k.zalo ? ext(c.zaloOa, t.zalo) : '',
+    k.messenger ? ext(c.messenger, t.messenger) : '',
+    maps ? ext(maps, t.directions) : '',
+  ].filter(Boolean);
+  if (!items.length) return '';
+  return `<details class="fab"><summary><span class="sr-only">${t.open}</span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg></summary><ul aria-label="${t.label}">${items.join('')}</ul></details>`;
+}
+
 function header(data, page, lang) {
   const t = S[lang];
   const links = PAGES.map((p) => `<li><a href="${href(p.key, lang)}"${p.key === page.key ? ' aria-current="page"' : ''}>${t.nav[p.key]}</a></li>`).join('');
   return `<header class="site-header">
   <div class="wrap bar">
-    <a class="logo" href="${href('home', lang)}">${art(lang, 'bien-hieu.svg', 170, { alt: t.home })}</a>
+    <a class="logo" href="${href('home', lang)}">${art(lang, 'logo-ngang.svg', 190, { alt: t.home, cls: 'l-day' })}${art(lang, 'logo-ngang-nen-toi.svg', 190, { alt: t.home, cls: 'l-night' })}</a>
+    ${search(data, lang)}
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-open="${t.openMenu}" data-close="${t.closeMenu}"><span class="sr-only">${t.openMenu}</span><span class="bars" aria-hidden="true"></span></button>
     <div class="nav-panel" id="site-nav">
       <nav aria-label="${t.navLabel}"><ul>${links}</ul></nav>
       <div class="r">${langSwitch(page.notFound ? { key: 'home' } : page, lang)}${directions(data, lang, 'btn inv')}</div>
     </div>
   </div>
+  ${searchPanel(data, page, lang)}
 </header>`;
 }
 
@@ -109,7 +149,7 @@ function footer(data, page, lang) {
   ].filter(Boolean);
   return `<footer class="site-footer">
   <div class="wrap foot">
-    <div class="foot-brand">${art(lang, 'chu-nen-toi.svg', 260, { alt: data.site.name, lazy: true })}<p>${esc(data.tagline[lang])}</p></div>
+    <div class="foot-brand">${art(lang, 'logo-chan-trang.svg', 280, { alt: data.site.name, lazy: true })}<p>${esc(data.tagline[lang])}</p></div>
     <ul class="foot-links" aria-label="${t.footerNav}">${links}</ul>
     ${legal.length ? `<p class="legal">${legal.join(' · ')}</p>` : ''}
   </div>
@@ -156,7 +196,9 @@ ${page.notFound ? '<meta name="robots" content="noindex">' : `<link rel="canonic
 <meta name="twitter:image" content="${og}">
 <link rel="icon" href="${r}favicon.svg" type="image/svg+xml">
 <link rel="icon" href="${r}favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="${r}icon-512.png" sizes="512x512" type="image/png">
 <link rel="apple-touch-icon" href="${r}apple-touch-icon.png">
+<link rel="manifest" href="${r}site.webmanifest">
 <link rel="stylesheet" href="${asset(lang, 'main.css')}">
 <script src="${asset(lang, 'theme.js')}"></script>
 <script src="${asset(lang, 'site.js')}" defer></script>
@@ -168,6 +210,7 @@ ${header(data, page, lang)}
 ${body}
 </main>
 ${footer(data, page, lang)}
+${fab(data, lang)}
 </body>
 </html>
 `;

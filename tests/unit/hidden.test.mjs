@@ -148,7 +148,7 @@ describe('every fact empty, menu not confirmed, ordering not live (fixture): hid
   });
   test('no unconfirmed "open late" claim; the neutral tagline instead', () => {
     for (const f of htmlFiles(r.dist)) assert.doesNotMatch(read(r.dist, f), LATE, f);
-    assert.match(read(r.dist, 'index.html'), /<h1 id="hero-title">Ốc, sò, nghêu, cua ghẹ – nấu theo cách bạn chọn\.<\/h1>/);
+    assert.match(read(r.dist, 'index.html'), /<h1 id="hero-title"><em>Ốc<\/em>, sò, nghêu, cua ghẹ – nấu theo cách bạn chọn\.<\/h1>/);
     assert.match(read(r.dist, 'en/index.html'), /<h1 id="hero-title">Snails, cockles, clams and crab – cooked the way you like\.<\/h1>/);
   });
   test('home: no hours chip, no must-try, no hours card, no contact cards, no map, no directions button', () => {

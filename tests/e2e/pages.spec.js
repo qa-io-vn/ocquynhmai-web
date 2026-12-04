@@ -22,7 +22,7 @@ test.describe('every page loads cleanly (smoke, structure, metadata)', () => {
       await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(3);
       await expect(page.locator('.nav-panel nav a[aria-current="page"]')).toHaveText(p.nav);
       // the kit's ground colour (Men trắng) in the day theme
-      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 241, 227)');
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 248, 239)');
       expect(problems).toEqual([]);
     });
   }
@@ -61,7 +61,7 @@ test.describe('404 page', () => {
     await expect(page.locator('h1')).toHaveText('Không có trang này');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     await expect(page.locator('main img')).toBeVisible();
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 241, 227)');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 248, 239)');
     expect(only404Document(problems)).toEqual([]);
     await page.getByRole('link', { name: 'Xem thực đơn' }).click();
     await expect(page).toHaveURL(atPage('thuc-don.html'));

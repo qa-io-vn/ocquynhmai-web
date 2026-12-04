@@ -1,7 +1,7 @@
 // The four pages (each in Vietnamese and English) and the 404. A block whose facts are not in data/site.json yet is
 // left out completely, never tagged "đang cập nhật"; where a whole page would otherwise be empty, one calm line says
 // the shop will post it soon. The dish list needs menu.confirmed, table-QR ordering needs ordering.live.
-import { esc, safeJson, PAGES, href, allItems, formatPrice, phoneDigits, mapsUrl, known, filled } from './lib.mjs';
+import { esc, safeJson, PAGES, href, allItems, formatPrice, phoneDigits, mapsUrl, known, filled, dishId } from './lib.mjs';
 import { art } from './layout.mjs';
 import { S } from './strings.mjs';
 
@@ -11,7 +11,7 @@ const ext = (url, label) => `<a href="${esc(url)}" rel="noopener" target="_blank
 /** A { vi, en } text in `lang`, '' when it is not given. */
 const pair = (v, lang) => (v && filled(v[lang]) ? v[lang] : v && filled(v.vi) ? v.vi : '');
 
-/** The cooking styles of a dish; the favourite carries the Vỏ chanh dot (and words for screen readers). */
+/** The cooking styles of a dish; the favourite carries the Vàng Đèn dot (and words for screen readers). */
 function chips(lang, it) {
   if (!it.ways?.length) return '';
   return `<ul class="chips" aria-label="${S[lang].waysLabel}">${it.ways
@@ -52,9 +52,9 @@ function mapBox(data, lang, cls = '') {
   return `<div class="map${cls ? ` ${cls}` : ''}">${art(lang, 'ban-do-ve.svg', 600, { alt: t.mapAlt, lazy: true })}<a class="lbl" href="${esc(mapsUrl(data.contact))}" rel="noopener" target="_blank">${t.mapsButton}</a></div>`;
 }
 
-/** The signboard on the chalkboard with the generic cooking styles: what an empty page shows beside its calm line. */
-const chalkSign = (data, lang) =>
-  `<div class="sign-box">${art(lang, 'bien-hieu-dong-phu.svg', 440, { alt: `${data.site.name}, ${data.kicker[lang]}` })}<ul class="ways-strip" aria-label="${S[lang].waysLabel}">${data.menu.ways
+/** The cream signboard (stacked logo) with the generic cooking styles: what an empty page shows beside its calm line. */
+const signBoard = (data, lang) =>
+  `<div class="sign-box">${art(lang, 'logo-dung.svg', 300, { alt: `${data.site.name}, ${data.kicker[lang]}` })}<ul class="ways-strip" aria-label="${S[lang].waysLabel}">${data.menu.ways
     .slice(0, 5)
     .map((w) => `<li>${esc(w)}</li>`)
     .join('')}</ul></div>`;
@@ -63,6 +63,12 @@ const phoneLink = (data) => `<a href="tel:${phoneDigits(data.contact.phone)}">${
 const urlText = (url) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 // ---- pages ----------------------------------------------------------------------------------------
+
+/** The tagline with its first word ("Ốc") in the shell's orange, as in the kit's hero. */
+const heroTitle = (s) => {
+  const m = /^(\S+?)([,\s].*)$/u.exec(s);
+  return m && m[1] === 'Ốc' ? `<em>${esc(m[1])}</em>${esc(m[2])}` : esc(s);
+};
 
 function home(data, lang) {
   const t = S[lang];
@@ -77,14 +83,13 @@ function home(data, lang) {
   const hero = `<section class="hero" aria-labelledby="hero-title"><div class="wrap">
   <div class="hero-text">
     <p class="kick">${esc(data.kicker[lang])}</p>
-    <h1 id="hero-title">${esc(data.tagline[lang])}</h1>
+    <h1 id="hero-title">${heroTitle(data.tagline[lang])}</h1>
     <p class="lead">${t.heroBody}${k.ordering ? ` ${t.heroOrder}` : ''}</p>
     <div class="cta">${cta}</div>
     ${k.hours ? hoursStatus(lang) : ''}
   </div>
   <div class="art">
-    ${art(lang, 'dau-hieu-neon.svg', 230, { cls: 'neon' })}
-    ${art(lang, 'bien-hieu-dong-phu.svg', 440, { cls: 'sign', alt: `${data.site.name}, ${data.kicker[lang]}` })}
+    ${art(lang, 'dau-hieu-nen-toi.svg', 320, { cls: 'mark', alt: `${data.site.name}, ${data.kicker[lang]}` })}
     <ul class="ways-strip" aria-label="${t.waysLabel}">${data.menu.ways.slice(0, 5).map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
   </div>
 </div></section>
@@ -97,7 +102,7 @@ ${hoursData(data)}`;
   <p class="sub">${t.sigSub}</p>
   <ul class="sig">${must
     .map(
-      (it) => `<li class="dish">${art(lang, `dia-${it.art}.svg`, 110, { cls: 'plate', lazy: true })}<h3>${esc(lang === 'vi' ? it.vi : it.en)}</h3><p class="en" lang="${lang === 'vi' ? 'en' : 'vi'}">${esc(lang === 'vi' ? it.en : it.vi)}</p>${chips(lang, it)}${price(lang, it)}</li>`,
+      (it) => `<li class="dish">${art(lang, `dia-${it.art}.svg`, 128, { cls: 'plate', lazy: true })}<h3>${esc(lang === 'vi' ? it.vi : it.en)}</h3><p class="en" lang="${lang === 'vi' ? 'en' : 'vi'}">${esc(lang === 'vi' ? it.en : it.vi)}</p>${chips(lang, it)}${price(lang, it)}</li>`,
     )
     .join('')}</ul>
   ${menuNote(data, lang, 'menu-note sig-note')}
@@ -114,7 +119,7 @@ ${hoursData(data)}`;
   </div>
   <figure class="tent-fig">
     <div class="tent" role="img" aria-label="${esc(t.tentAlt)}">
-      ${art(lang, 'bien-hieu.svg', 250, { lazy: true })}
+      ${art(lang, 'logo-ngang-nen-toi.svg', 220, { lazy: true })}
       <p class="tb">${t.tentTable}<b>07</b></p>
       <div class="q">${art(lang, 'qr-mau.svg', 170, { lazy: true })}</div>
       <p class="scan">${t.tentScan}</p>
@@ -155,7 +160,7 @@ function menu(data, lang) {
   if (!known(data).menu) {
     return `<div class="wrap">
   <div class="page-h"><h1>${t.menuTitle}</h1></div>
-  <div class="soon-box"><div class="soon">${art(lang, 'dia-oc.svg', 96)}<p>${t.menuSoon}</p></div>${chalkSign(data, lang)}</div>
+  <div class="soon-box"><div class="soon">${art(lang, 'dia-oc.svg', 96)}<p>${t.menuSoon}</p></div>${signBoard(data, lang)}</div>
 </div>`;
   }
   const cats = data.menu.categories.filter((c) => c.items.length);
@@ -172,7 +177,7 @@ function menu(data, lang) {
         <ul class="rows">${c.items
           .map(
             (it) =>
-              `<li class="row">${art(lang, `dia-${it.art}.svg`, 52, { cls: 'plate', lazy: true })}<div><h3>${name(it)}</h3><p class="en" lang="${olang}">${other(it)}</p>${chips(lang, it)}</div>${price(lang, it, { per: true })}</li>`,
+              `<li class="row" id="${dishId(it)}">${art(lang, `dia-${it.art}.svg`, 64, { cls: 'plate', lazy: true })}<div><h3>${name(it)}</h3><p class="en" lang="${olang}">${other(it)}</p>${chips(lang, it)}</div>${price(lang, it, { per: true })}</li>`,
           )
           .join('')}</ul>
       </section>`,
@@ -220,7 +225,7 @@ function find(data, lang) {
   if (!rows.length && !buttons.length) {
     return `<div class="wrap">
   <div class="page-h"><h1>${t.findTitle}</h1></div>
-  <div class="soon-box"><div class="soon">${art(lang, 'dau-hieu.svg', 96)}<div><p>${t.findSoon}</p>${k.menu ? `<a class="soon-link" href="${href('menu', lang)}">${t.seeMenu}</a>` : ''}</div></div>${chalkSign(data, lang)}</div>
+  <div class="soon-box"><div class="soon">${art(lang, 'dau-hieu.svg', 96)}<div><p>${t.findSoon}</p>${k.menu ? `<a class="soon-link" href="${href('menu', lang)}">${t.seeMenu}</a>` : ''}</div></div>${signBoard(data, lang)}</div>
 </div>`;
   }
   return `<div class="wrap">

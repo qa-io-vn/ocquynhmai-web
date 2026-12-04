@@ -1,4 +1,4 @@
-// The site's only behaviour: the phone menu, the "open now" line (once the shop has given its hours) and the
+// The site's only behaviour: the phone menu, the dish search (in the page, nothing is sent), the "open now" line (once the shop has given its hours) and the
 // menu page's group links. No network request, no storage, no tracker.
 (function () {
   'use strict';
@@ -92,6 +92,113 @@
     });
   }
 
+
+  /** Lower case, no accents, đ as d: "Ốc hương" and "oc huong" fold to the same text. */
+  function fold(s) {
+    return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  OQM.fold = fold;
+
+  /** Dishes whose name holds every word of the query; names that start with the query come first. */
+  function findDishes(list, q) {
+    var words = fold(q).split(' ').filter(Boolean);
+    if (!words.length) return [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var name = fold(list[i].vi) + ' | ' + fold(list[i].en);
+      var ok = true;
+      for (var w = 0; w < words.length; w++) if (name.indexOf(words[w]) === -1) ok = false;
+      if (ok) out.push({ d: list[i], s: fold(list[i].vi).indexOf(words.join(' ')) === 0 || fold(list[i].en).indexOf(words.join(' ')) === 0 ? 0 : 1, i: i });
+    }
+    out.sort(function (a, b) {
+      return a.s - b.s || a.i - b.i;
+    });
+    return out.map(function (x) {
+      return x.d;
+    });
+  }
+  OQM.findDishes = findDishes;
+
+  /** The dish search in the header: results are built with createElement and textContent only. */
+  function dishSearch() {
+    var btn = document.querySelector('.search-btn');
+    var panel = document.getElementById('dish-search');
+    var src = document.getElementById('dish-index');
+    if (!btn || !panel || !src) return;
+    var list;
+    try {
+      list = JSON.parse(src.textContent);
+    } catch (e) {
+      return;
+    }
+    var lang = document.documentElement.lang === 'en' ? 'en' : 'vi';
+    var input = panel.querySelector('input');
+    var count = panel.querySelector('.count');
+    var hits = panel.querySelector('.hits');
+    var label = btn.querySelector('.sr-only');
+    function set(open) {
+      btn.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+      document.documentElement.classList.toggle('searching', open);
+      label.textContent = btn.getAttribute(open ? 'data-close' : 'data-open');
+      if (open) input.focus();
+    }
+    function show() {
+      while (hits.firstChild) hits.removeChild(hits.firstChild);
+      var q = input.value;
+      if (!fold(q)) {
+        count.textContent = '';
+        return;
+      }
+      var found = findDishes(list, q);
+      count.textContent = found.length ? found.length + ' ' + count.getAttribute('data-unit') : count.getAttribute('data-none');
+      for (var i = 0; i < found.length && i < 12; i++) {
+        var d = found[i];
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = d.h;
+        var img = document.createElement('img');
+        img.src = d.a;
+        img.alt = '';
+        img.width = 48;
+        img.height = 48;
+        var name = document.createElement('span');
+        name.className = 'n';
+        name.textContent = lang === 'en' ? d.en : d.vi;
+        a.appendChild(img);
+        a.appendChild(name);
+        if (lang === 'en') {
+          var sub = document.createElement('span');
+          sub.className = 'vn';
+          sub.lang = 'vi';
+          sub.textContent = d.vi;
+          name.appendChild(sub);
+        }
+        if (d.p) {
+          var p = document.createElement('span');
+          p.className = 'price';
+          p.textContent = d.p + (d.u ? ' ' + d.u : '');
+          a.appendChild(p);
+        }
+        a.addEventListener('click', function () {
+          set(false);
+        });
+        li.appendChild(a);
+        hits.appendChild(li);
+      }
+    }
+    btn.addEventListener('click', function () {
+      set(btn.getAttribute('aria-expanded') !== 'true');
+    });
+    input.addEventListener('input', show);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+        set(false);
+        btn.focus();
+      }
+    });
+  }
+
   /** The menu page: the group link of the group being read is marked. */
   function groupLinks() {
     var links = document.querySelectorAll('.side a');
@@ -114,6 +221,7 @@
     menuButton();
     showStatus();
     groupLinks();
+    dishSearch();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

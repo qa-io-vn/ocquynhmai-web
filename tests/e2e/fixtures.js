@@ -12,11 +12,11 @@ export const PAGES = [
   { file: 'index.html', key: 'home', lang: 'vi', nav: 'Trang chủ' },
   { file: 'thuc-don.html', key: 'menu', lang: 'vi', nav: 'Thực đơn' },
   { file: 've-quan.html', key: 'about', lang: 'vi', nav: 'Về quán' },
-  { file: 'tim-quan.html', key: 'find', lang: 'vi', nav: 'Tìm quán' },
+  { file: 'tim-quan.html', key: 'find', lang: 'vi', nav: 'Cửa hàng' },
   { file: 'en/index.html', key: 'home', lang: 'en', nav: 'Home' },
   { file: 'en/menu.html', key: 'menu', lang: 'en', nav: 'Menu' },
   { file: 'en/about.html', key: 'about', lang: 'en', nav: 'About' },
-  { file: 'en/find-us.html', key: 'find', lang: 'en', nav: 'Find us' },
+  { file: 'en/find-us.html', key: 'find', lang: 'en', nav: 'Our shop' },
 ];
 
 /** Shop times (Asia/Ho_Chi_Minh is UTC+7, no daylight saving). */

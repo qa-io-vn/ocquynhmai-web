@@ -31,7 +31,8 @@ test.describe('table-QR ordering is not live yet', () => {
       await page.goto(p.file);
       await expect(page.locator('#goi-mon, .tent, .steps')).toHaveCount(0);
       expect(await page.locator('body').innerText()).not.toMatch(/quét mã|scan the (qr )?code|gọi món (tại|ngay tại) bàn|order (right )?at your table/i);
-      await expect(page.locator('form, input, textarea, select')).toHaveCount(0);
+      // the only field on the site is the dish search (it sends nothing: form-action 'none', no form element)
+      await expect(page.locator('form, textarea, select, input:not(#dish-q)')).toHaveCount(0);
       const names = await page.locator('a, button').evaluateAll((els) => els.map((e) => (e.textContent || '').trim()));
       for (const n of names) expect(n, n).not.toMatch(/^(đặt món|gọi món ngay|đặt hàng|order now|order online|giỏ hàng)$/i);
       const hrefs = await page.locator('a[href]').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
@@ -40,7 +41,7 @@ test.describe('table-QR ordering is not live yet', () => {
   }
 });
 
-test.describe('the kit: Biển Sơn Tay', () => {
+test.describe('the kit v2: Đèn Biển', () => {
   test('the theme tokens are exactly the kit theme.json (day and evening)', async ({ page }) => {
     await page.goto('index.html');
     const read = (keys) => page.evaluate((keys) => Object.fromEntries(keys.map((k) => [k, getComputedStyle(document.documentElement).getPropertyValue(`--${k.replace(/_/g, '-')}`).trim()])), keys);
@@ -49,34 +50,59 @@ test.describe('the kit: Biển Sơn Tay', () => {
     expect(await read(Object.keys(THEME.dark))).toEqual(THEME.dark);
   });
 
-  test('the hero: Bảng đen ground, the neon mark over the signboard, Men trắng heading', async ({ page }) => {
+  test('the hero: Xanh Khơi ground under the lamps, the round mark, Kem Muối heading with "Ốc" in Cam Chín', async ({ page }) => {
     await page.goto('index.html');
     const hero = page.locator('.hero');
-    expect(await hero.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(31, 42, 36)');
-    expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(247, 241, 227)');
-    await expect(page.locator('.hero img.neon')).toHaveAttribute('src', 'assets/art/dau-hieu-neon.svg');
-    await expect(page.locator('.hero img.sign')).toHaveAttribute('src', 'assets/art/bien-hieu-dong-phu.svg');
+    expect(await hero.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(14, 44, 82)');
+    expect(await hero.evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('assets/art/day-den.svg');
+    expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 248, 239)');
+    expect(await page.locator('.hero h1 em').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 154, 82)');
+    await expect(page.locator('.hero img.mark')).toHaveAttribute('src', 'assets/art/dau-hieu-nen-toi.svg');
     await expect(page.locator('.hero h1')).toHaveText('Ốc, sò, nghêu, cua ghẹ – nấu theo cách bạn chọn.');
   });
 
-  test('the neon mark appears only in the dark hero (kit rule)', async ({ page }) => {
+  test('no drawing of the old direction (Biển Sơn Tay) is left on any page', async ({ page }) => {
     for (const p of PAGES) {
       await page.goto(p.file);
-      const n = await page.locator('img[src$="dau-hieu-neon.svg"]').count();
-      expect(n, p.file).toBe(p.key === 'home' ? 1 : 0);
+      await expect(page.locator('img[src*="neon"], img[src*="bien-hieu"], img[src*="chalk"]'), p.file).toHaveCount(0);
     }
   });
 
-  test('the logo is the drawn signboard (an image with the name), never typed text', async ({ page }) => {
+  test('the logo is the drawn lockup (an image with the name), never typed text; the night version after 17:30', async ({ page }) => {
     await page.goto('en/about.html');
-    await expect(page.locator('header .logo img')).toHaveAttribute('src', '../assets/art/bien-hieu.svg');
+    const day = page.locator('header .logo img.l-day');
+    const night = page.locator('header .logo img.l-night');
+    await expect(day).toHaveAttribute('src', '../assets/art/logo-ngang.svg');
+    await expect(night).toHaveAttribute('src', '../assets/art/logo-ngang-nen-toi.svg');
+    await expect(day).toBeVisible();
+    await expect(night).toBeHidden();
     await expect(page.locator('header .logo')).toHaveAccessibleName('Home, Ốc Quỳnh Mai');
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    await expect(day).toBeHidden();
+    await expect(night).toBeVisible();
   });
 
-  test('prices use the single accent colour (Đỏ ớt) and the favourite dot is Vỏ chanh', async ({ page }) => {
+  test('prices use the single accent colour (Cam Cháy) and the favourite dot is Vàng Đèn', async ({ page }) => {
     await page.goto('thuc-don.html');
-    expect(await page.locator('.row .price').first().evaluate((e) => getComputedStyle(e).color)).toBe('rgb(180, 35, 24)');
-    expect(await page.locator('.chips li.top').first().evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe('rgb(198, 218, 60)');
+    expect(await page.locator('.row .price').first().evaluate((e) => getComputedStyle(e).color)).toBe('rgb(185, 60, 10)');
+    expect(await page.locator('.chips li.top').first().evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe('rgb(255, 201, 60)');
+  });
+
+  test('the brand fonts are self-hosted and really used (Baloo 2 headings, Be Vietnam Pro text, Vietnamese glyphs)', async ({ page }) => {
+    const fonts = [];
+    page.on('response', (r) => {
+      if (r.url().endsWith('.woff2')) fonts.push([new URL(r.url()).host, r.status()]);
+    });
+    await page.goto('index.html');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"?Baloo 2"?/);
+    expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Be Vietnam Pro"?/);
+    expect(await page.evaluate(() => document.fonts.check('800 20px "Baloo 2"', 'Ốc Quỳnh') && document.fonts.check('400 16px "Be Vietnam Pro"', 'Chọn món'))).toBe(true);
+    expect(fonts.length).toBeGreaterThan(0);
+    for (const [host, status] of fonts) {
+      expect(host).toMatch(/^(localhost|127\.0\.0\.1)(:\d+)?$/);
+      expect(status).toBe(200);
+    }
   });
 
   test('no emoji anywhere (copy rule)', async ({ page }) => {

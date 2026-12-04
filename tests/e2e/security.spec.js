@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, PAGES } from './fixtures.js';
 
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none'";
 
 test.describe('security', () => {
   for (const p of [...PAGES, { file: 'khong-co.html' }]) {

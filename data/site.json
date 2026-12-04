@@ -4,7 +4,7 @@
     "baseUrl": "https://qa-io-vn.github.io/ocquynhmai-web/",
     "basePath": "/ocquynhmai-web/",
     "ogImage": "assets/og.png",
-    "themeColor": "#B42318",
+    "themeColor": "#0E2C52",
     "darkFrom": "17:30",
     "darkTo": "05:00"
   },
@@ -22,6 +22,7 @@
     "phone": null,
     "zaloOa": null,
     "facebook": null,
+    "messenger": null,
     "parking": null,
     "legalName": null
   },
@@ -33,6 +34,8 @@
   "ordering": {
     "live": false
   },
+  "booking": { "live": false },
+  "recruitment": { "live": false },
   "menu": {
     "confirmed": true,
     "note": {

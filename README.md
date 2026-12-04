@@ -1,6 +1,6 @@
 # Website Ốc Quỳnh Mai
 
-Website tĩnh của quán **Ốc Quỳnh Mai**, làm theo bộ nhận diện chủ quán đã duyệt, hướng **“Biển Sơn Tay”** (biển hiệu vẽ tay), trong `FNB/brands/ocquynhmai/design/kit` (`website.html`, `website.png`, `website-en.png`, `theme.json`, `logo/`, `copy-vi.md`).
+Website tĩnh của quán **Ốc Quỳnh Mai**, làm theo bộ nhận diện v2 **“Đèn Biển”** (cam – xanh dương kèm chút vàng) trong `FNB/brands/ocquynhmai/design/kit-v2` (`README.md`, `brand-guide.png`, `theme.json`, `logo/`, `fonts/`, `prototype/`, `flows.md`, `copy-vi.md`). Hướng cũ “Biển Sơn Tay” (`design/kit`) còn trên nhánh `main`; nhánh `brand-v2` chờ chủ quán duyệt.
 
 **Tình trạng:** địa chỉ dự kiến là `https://qa-io-vn.github.io/ocquynhmai-web/` (GitHub Pages miễn phí; `site.baseUrl` / `site.basePath` trong `data/site.json`), cho tới khi quán có tên miền `.vn` riêng.
 
@@ -8,11 +8,15 @@ Bốn trang, mỗi trang có bản tiếng Việt và tiếng Anh, cộng trang 
 
 | Tiếng Việt | English | Nội dung |
 |---|---|---|
-| `index.html` | `en/index.html` | Băng bảng đen (dấu neon trên biển hiệu, các cách làm), món phải thử, ghé quán (giờ, địa chỉ, bản đồ, liên hệ: chỉ khi đã có) |
-| `thuc-don.html` | `en/menu.html` | Nhóm món, cách làm (chấm Vỏ chanh là cách hay gọi nhất), giá, dòng ghi chú giá |
+| `index.html` | `en/index.html` | Băng Xanh Khơi dưới dây đèn (dấu hiệu tròn, các cách làm), món phải thử, ghé quán (giờ, địa chỉ, bản đồ, liên hệ: chỉ khi đã có) |
+| `thuc-don.html` | `en/menu.html` | Nhóm món, cách làm (chấm Vàng Đèn là cách hay gọi nhất), giá, dòng ghi chú giá |
 | `ve-quan.html` | `en/about.html` | Logo đứng, giới thiệu quán, câu chuyện (khi có), các điểm của quán |
-| `tim-quan.html` | `en/find-us.html` | Địa chỉ, giờ mở cửa, điện thoại, gửi xe, nút chỉ đường và gọi quán (khi có) |
+| `tim-quan.html` | `en/find-us.html` | Trang **Cửa hàng** / *Our shop*: địa chỉ, giờ mở cửa, điện thoại, gửi xe, nút chỉ đường và gọi quán (khi có) |
 | `404.html` | | Hai thứ tiếng; chạy đúng ở mọi độ sâu (`<base href="site.basePath">`) |
+
+Trên mọi trang: **tìm món** ở đầu trang (nút kính lúp; gõ không dấu vẫn tìm được, tìm ngay trong trang, không gửi gì đi; toàn màn hình trên điện thoại; chỉ có khi thực đơn đã xác nhận) và **nút liên hệ nổi** (gọi, Zalo, Messenger, chỉ đường: chỉ những kênh đã có trong `data/site.json`; chưa kênh nào thì không có nút).
+
+Các trang Ưu đãi, Tin tức, Tuyển dụng, Đặt bàn, trang từng món và đánh giá khách đã có thiết kế trong `kit-v2/prototype/` nhưng **chưa** lên website: chỉ làm khi có dữ liệu thật. Các cờ `ordering.live`, `booking.live`, `recruitment.live` đều `false`; bản dựng từ chối `booking.live` / `recruitment.live` bằng `true` vì website chưa có biểu mẫu (cần hệ thống nhận và thông báo bảo mật trước).
 
 ## Không bịa thông tin
 
@@ -70,11 +74,12 @@ Những câu dưới đây có trong bộ thiết kế nhưng **không** có tr�
 
 ## Kỹ thuật
 
-- HTML tĩnh, một tệp CSS, hai tệp JavaScript nhỏ (`theme.js` trong `<head>`, `site.js` chạy sau). Không framework, không công cụ theo dõi, không tải gì từ bên ngoài, không gửi gì đi (CSP: `default-src 'none'`, `connect-src 'none'`, `form-action 'none'`).
-- Không dùng phông web: chữ theo phông của máy, chữ trên biển hiệu là hình SVG.
+- HTML tĩnh, một tệp CSS, hai tệp JavaScript nhỏ (`theme.js` trong `<head>`, `site.js` chạy sau). Không framework, không công cụ theo dõi, không tải gì từ bên ngoài, không gửi gì đi (CSP: `default-src 'none'`, `font-src 'self'`, `connect-src 'none'`, `form-action 'none'`).
+- Phông **Baloo 2** (tiêu đề) và **Be Vietnam Pro** (chữ thường), SIL OFL 1.1 (giấy phép trong `licenses/`), tệp woff2 latin + vietnamese **tự host** trong `src/fonts/` (CSP `font-src 'self'`); bản dựng chỉ chép những tệp CSS dùng. Chữ trong logo là đường viền SVG.
+- `site.webmanifest` (CSP `manifest-src 'self'`) với biểu tượng app khách 192 và 512 px.
 - Liên kết tương đối ở mọi nơi nên chạy được dưới đường dẫn con (riêng `404.html` có `<base>`).
 - Từ điện thoại 360 px đến máy tính 1440 px, WCAG 2.2 AA ở cả hai giao diện, dùng được bằng bàn phím, có liên kết “Bỏ qua”, vùng bấm tối thiểu 44 px, tôn trọng `prefers-reduced-motion`. Tắt JavaScript vẫn xem được hết.
-- **Giao diện buổi tối:** từ `site.darkFrom` (17:30) đến `site.darkTo` (05:00) giờ Việt Nam (dù khách ở múi giờ nào), trang chuyển sang nền Bảng đen của bộ thiết kế. Đây chỉ là giao diện, không nói gì về giờ mở cửa.
+- **Giao diện buổi tối:** từ `site.darkFrom` (17:30) đến `site.darkTo` (05:00) giờ Việt Nam (dù khách ở múi giờ nào), trang chuyển sang nền Xanh Đêm của bộ thiết kế, màu nhấn Cam Chín, logo bản nền tối. Đây chỉ là giao diện, không nói gì về giờ mở cửa.
 - Dữ liệu schema.org `Restaurant` chỉ nói những gì `data/site.json` có: địa chỉ, điện thoại, bản đồ, giờ mở cửa chỉ xuất hiện khi đã điền.
 
 ## Lệnh
@@ -98,19 +103,19 @@ npx -y pnpm@9.15.3 install && npx -y pnpm@9.15.3 preview
 
 | Kiểm tra | Lệnh | Chứng minh gì |
 |---|---|---|
-| Dựng | `pnpm build` | `data/site.json` bị từ chối nếu sẽ đưa lên trang một thông tin sai hoặc bịa (giá khi thực đơn chưa xác nhận, số điện thoại không phải số, bản đồ không phải Google Maps, một ngày nằm ở hai dòng giờ, `ordering.live` không phải true/false …) |
+| Dựng | `pnpm build` | `data/site.json` bị từ chối nếu sẽ đưa lên trang một thông tin sai hoặc bịa (giá khi thực đơn chưa xác nhận, số điện thoại không phải số, bản đồ không phải Google Maps, một ngày nằm ở hai dòng giờ, `ordering.live` không phải true/false, Messenger không phải `https://m.me/`, `booking.live` / `recruitment.live` khác `false` …) |
 | Liên kết | `pnpm check:links` | Mọi liên kết, tệp, `#id`, `url()` trong CSS, canonical, `hreflang`, sitemap, Open Graph đều có trong `dist/`; không liên kết bắt đầu bằng `/`; không tệp thừa; mọi `<img>` có `alt`, `width`, `height` |
 | HTML | `pnpm check:html` | `html-validate` trên mọi trang |
 | Đơn vị | `pnpm test:unit` | Bảng quyết định cho dữ liệu; dữ liệu đang dùng; dữ liệu trống hẳn (mọi phần ẩn, không chữ “đang cập nhật”, không tên món nháp, không mục gọi món QR); dữ liệu đầy đủ với hai công tắc bật (mọi phần hiện); bảng quyết định hai công tắc; thoát ký tự; trình kiểm tra liên kết |
-| Đầu cuối | `pnpm test:e2e` | Mọi trang hai thứ tiếng ở 360 và 1440 px, ngày và tối: axe-core không lỗi nào; cấu trúc, metadata; menu điện thoại, đổi ngôn ngữ, nhóm món; ranh giới giao diện tối; logic “đang mở” qua nửa đêm; không chữ “đang cập nhật” / “coming soon” / “mẫu”; không nút đặt món; CSP, không bên thứ ba |
+| Đầu cuối | `pnpm test:e2e` | Mọi trang hai thứ tiếng ở 360 và 1440 px, ngày và tối: axe-core không lỗi nào; cấu trúc, metadata; menu điện thoại, đổi ngôn ngữ, nhóm món; tìm món (có dấu, không dấu, chữ hoa, tiếng Anh, không thấy, ô trống, chèn mã); phông tự host; manifest; ranh giới giao diện tối; logic “đang mở” qua nửa đêm; không chữ “đang cập nhật” / “coming soon” / “mẫu”; không nút đặt món; CSP, không bên thứ ba |
 
 Cài trình duyệt một lần: `pnpm exec playwright install chromium`.
 
 ## Hình vẽ
 
-`src/art/` chứa hình của bộ thiết kế dưới dạng SVG (biển hiệu có và không có dòng phụ, dấu hiệu, dấu neon chỉ cho băng tối ở trang chủ, chữ kem cho chân trang, logo đứng, các đĩa món, bản đồ vẽ tay, mã QR minh họa không quét được, họa tiết phấn). `src/static/` chứa favicon và `og.png`.
+`src/art/` chứa hình của bộ thiết kế v2 dưới dạng SVG (logo ngang cho nền sáng và nền tối, logo chân trang, logo đứng, dấu hiệu và bản nền tối, các đĩa món, dây đèn của băng đầu trang chủ, bản đồ vẽ, mã QR minh họa không quét được). `src/fonts/` chứa phông, `src/static/` chứa favicon, biểu tượng app và `og.png`.
 
-- `node scripts/import-kit.mjs [thư mục kit]` chép lại hình từ `_src/lib.mjs` của bộ thiết kế (chỉ khi bộ thiết kế đổi, rồi commit).
+- `node scripts/import-kit.mjs [thư mục kit]` chép lại hình, phông, giấy phép phông và biểu tượng từ `kit-v2` (`_src/lib.mjs`, `fonts/`, `logo/`) (chỉ khi bộ thiết kế đổi, rồi commit).
 - `node scripts/make-og.mjs` vẽ ảnh chia sẻ 1200×630.
 
 Bản đồ là hình vẽ, ghi rõ là minh họa, và chỉ hiện khi đã có địa chỉ hoặc đường dẫn Google Maps. Mã QR thật của từng bàn do nền tảng gọi món tạo; website **không có nút đặt món**.

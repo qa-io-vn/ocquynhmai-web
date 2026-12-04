@@ -47,7 +47,7 @@ test.describe('phone menu (state transitions: closed -> open -> closed)', () => 
   test('a link in the menu leads to its page', async ({ page }) => {
     await page.goto('index.html');
     await page.locator('.menu-btn').click();
-    await page.locator('#site-nav').getByRole('link', { name: 'Tìm quán' }).click();
+    await page.locator('#site-nav').getByRole('link', { name: 'Cửa hàng' }).click();
     await expect(page).toHaveURL(atPage('tim-quan.html'));
   });
 });
@@ -108,5 +108,152 @@ test.describe('reduced motion', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('thuc-don.html');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('smooth');
+  });
+});
+
+// The dish search: state transitions (closed -> open -> typing -> closed), equivalence classes of the query
+// (accented, unaccented, upper case, several words, English, no match, blank) and the phone full-screen panel.
+test.describe('dish search', () => {
+  test('the button opens the panel, focuses the field and says so; Escape closes it and gives focus back', async ({ page }) => {
+    await page.goto('index.html');
+    const btn = page.locator('.search-btn');
+    const panel = page.locator('#dish-search');
+    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await expect(btn).toHaveAccessibleName('Tìm món');
+    await expect(panel).toBeHidden();
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+    await expect(btn).toHaveAccessibleName('Đóng tìm món');
+    await expect(panel).toBeVisible();
+    await expect(page.locator('#dish-q')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(btn).toBeFocused();
+    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  const cases = [
+    ['Ốc hương', ['Ốc hương']],
+    ['oc huong', ['Ốc hương']],
+    ['OC HUONG', ['Ốc hương']],
+    ['  so   diep ', ['Sò điệp']],
+    ['ghe', ['Ghẹ']],
+    ['cua', ['Cua đồng']],
+    ['rau muong', ['Rau muống xào tỏi']],
+  ];
+  for (const [q, want] of cases) {
+    test(`"${q}" finds ${want.join(', ')} (accents and case do not matter)`, async ({ page }) => {
+      await page.goto('index.html');
+      await page.locator('.search-btn').click();
+      await page.locator('#dish-q').fill(q);
+      const names = await page.locator('.hits .n').allTextContents();
+      expect(names.slice(0, want.length)).toEqual(want);
+      await expect(page.locator('#dish-search .count')).toHaveText(`${names.length} món`);
+    });
+  }
+
+  test('"oc" lists every snail dish, names that start with it first', async ({ page }) => {
+    await page.goto('index.html');
+    await page.locator('.search-btn').click();
+    await page.locator('#dish-q').fill('oc');
+    const names = await page.locator('.hits .n').allTextContents();
+    expect(names.length).toBeGreaterThanOrEqual(5);
+    for (const n of names.slice(0, 5)) expect(n).toMatch(/^Ốc /);
+  });
+
+  test('no match: a kind line with suggestions, no result; blank: nothing at all', async ({ page }) => {
+    await page.goto('index.html');
+    await page.locator('.search-btn').click();
+    await page.locator('#dish-q').fill('pizza');
+    await expect(page.locator('.hits li')).toHaveCount(0);
+    await expect(page.locator('#dish-search .count')).toContainText('Không thấy món này');
+    await page.locator('#dish-q').fill('   ');
+    await expect(page.locator('.hits li')).toHaveCount(0);
+    await expect(page.locator('#dish-search .count')).toBeHidden();
+  });
+
+  test('a result shows the drawing and the price, and leads to the dish on the menu page', async ({ page }) => {
+    await page.goto('index.html');
+    await page.locator('.search-btn').click();
+    await page.locator('#dish-q').fill('so diep');
+    const hit = page.locator('.hits a').first();
+    await expect(hit.locator('img')).toHaveAttribute('src', 'assets/art/dia-so.svg');
+    await expect(hit.locator('.price')).toHaveText(/^70\.000đ/);
+    await hit.click();
+    await expect(page).toHaveURL(/thuc-don\.html#mon-so-diep$/);
+    await expect(page.locator('#mon-so-diep')).toBeInViewport();
+    await expect(page.locator('#dish-search')).toBeHidden();
+  });
+
+  test('on the menu page a result jumps within the page', async ({ page }) => {
+    await page.goto('thuc-don.html');
+    await page.locator('.search-btn').click();
+    await page.locator('#dish-q').fill('tra da');
+    await expect(page.locator('.hits a').first()).toHaveAttribute('href', '#mon-tra-da');
+  });
+
+  test('English page: English names with the Vietnamese name under them; English queries work', async ({ page }) => {
+    await page.goto('en/index.html');
+    await page.locator('.search-btn').click();
+    await page.locator('#dish-q').fill('scallop');
+    await expect(page.locator('.hits .n').first()).toContainText('Scallops');
+    await expect(page.locator('.hits .vn').first()).toHaveText('Sò điệp');
+    await expect(page.locator('.hits a').first()).toHaveAttribute('href', 'menu.html#mon-so-diep');
+  });
+
+  test('typed text is shown as text, never as markup (injection)', async ({ page }) => {
+    await page.goto('index.html');
+    await page.locator('.search-btn').click();
+    await page.locator('#dish-q').fill('<img src=x onerror=alert(1)>');
+    await expect(page.locator('#dish-search img')).toHaveCount(0);
+    await expect(page.locator('#dish-search .count')).toContainText('Không thấy món này');
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 360, height: 800 } });
+    test('the panel fills the screen under the bar and the page does not scroll sideways', async ({ page }) => {
+      await page.goto('thuc-don.html');
+      await page.locator('.search-btn').click();
+      const box = await page.locator('#dish-search').boundingBox();
+      expect(box.width).toBe(360);
+      expect(box.y + box.height).toBeGreaterThanOrEqual(799);
+      await page.locator('#dish-q').fill('oc');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    });
+  });
+
+  test('without JavaScript there is no dead search button', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('index.html');
+    await expect(page.locator('.search-btn')).toBeHidden();
+    await ctx.close();
+  });
+});
+
+test.describe('floating contact button', () => {
+  test('hidden on every page while the shop has given no phone, Zalo, Messenger or map', async ({ page }) => {
+    for (const p of PAGES) {
+      await page.goto(p.file);
+      await expect(page.locator('.fab'), p.file).toHaveCount(0);
+    }
+  });
+});
+
+test.describe('web app manifest', () => {
+  test('is served with its icons, the brand colours and no outside address', async ({ page, request }) => {
+    await page.goto('index.html');
+    const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+    const res = await request.get(new URL(href, page.url()).href);
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toContain('application/manifest+json');
+    const m = await res.json();
+    expect(m.name).toBe('Ốc Quỳnh Mai');
+    expect(m.theme_color).toBe('#0E2C52');
+    expect(m.background_color).toBe('#FFF8EF');
+    for (const i of m.icons) {
+      expect(i.src).not.toMatch(/^(https?:)?\/\//);
+      expect((await request.get(new URL(i.src, res.url()).href)).status()).toBe(200);
+    }
   });
 });

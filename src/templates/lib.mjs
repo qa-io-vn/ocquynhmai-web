@@ -47,6 +47,10 @@ export function mapsUrl(contact) {
   return null;
 }
 
+/** "Ốc hương" -> "oc-huong": the dish's anchor on the menu page (accents and đ folded, like the dish search). */
+export const fold = (str) => String(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+export const dishId = (it) => `mon-${fold(it.vi).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+
 /** Every dish of the menu, flat. */
 export const allItems = (data) => data.menu.categories.flatMap((c) => c.items);
 
@@ -62,6 +66,7 @@ export function known(data) {
     phone: phoneDigits(c.phone) !== null,
     zalo: filled(c.zaloOa),
     facebook: filled(c.facebook),
+    messenger: filled(c.messenger),
     parking: filled(c.parking),
     legalName: filled(c.legalName),
     hours: data.hours.rows.length > 0,

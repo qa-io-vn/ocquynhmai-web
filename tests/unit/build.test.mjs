@@ -258,3 +258,99 @@ describe('the build refuses data that would show a wrong or made-up fact (decisi
     assert.equal(build(d).ok, true);
   });
 });
+
+describe('kit v2: Messenger link, the form flags, fonts, manifest and the contact button', () => {
+  test('contact.messenger: an m.me or messenger.com https link or null; anything else is refused', () => {
+    for (const bad of ['http://m.me/x', 'https://evil.example/m.me/', 'javascript:alert(1)', 'https://m.me.evil.example/x', 42]) {
+      const d = clone();
+      d.contact.messenger = bad;
+      refuses(d, /contact\.messenger/);
+    }
+    for (const good of [null, 'https://m.me/quan-mau', 'https://www.messenger.com/t/quan-mau']) {
+      const d = clone();
+      d.contact.messenger = good;
+      assert.equal(build(d).ok, true, String(good));
+    }
+  });
+  test('an older data file without contact.messenger still builds (treated as not given)', () => {
+    const d = clone();
+    delete d.contact.messenger;
+    assert.equal(build(d).ok, true);
+  });
+  test('booking.live and recruitment.live: false or left out builds; true or a non-boolean is refused (no form collects personal data yet)', () => {
+    for (const k of ['booking', 'recruitment']) {
+      for (const bad of [{ live: true }, { live: 'false' }, { live: 1 }, null, {}]) {
+        const d = clone();
+        d[k] = bad;
+        refuses(d, new RegExp(`${k}\.live`));
+      }
+      const d = clone();
+      delete d[k];
+      assert.equal(build(d).ok, true);
+    }
+  });
+  test('the shipped data keeps every form flag off', () => {
+    assert.equal(BASE.ordering.live, false);
+    assert.equal(BASE.booking.live, false);
+    assert.equal(BASE.recruitment.live, false);
+  });
+  test('the fonts the stylesheet names are copied (woff2, latin + vietnamese) and the licences are in the repository', () => {
+    const r = build(clone());
+    const css = readFileSync(path.join(r.dist, 'assets', 'main.css'), 'utf8');
+    const named = [...css.matchAll(/url\("fonts\/([a-z0-9-]+\.woff2)"\)/g)].map((m) => m[1]);
+    assert.ok(named.length >= 10);
+    for (const f of named) assert.ok(existsSync(path.join(r.dist, 'assets', 'fonts', f)), f);
+    assert.ok(named.some((f) => f.includes('vietnamese')));
+    assert.doesNotMatch(css, /url\((["']?)(https?:)?\/\//, 'no font or image from outside');
+    for (const f of ['OFL-Baloo2.txt', 'OFL-BeVietnamPro.txt']) assert.match(readFileSync(path.join(root, 'licenses', f), 'utf8'), /SIL OPEN FONT LICENSE/i);
+  });
+  test('site.webmanifest: relative icons that exist, the brand colours', () => {
+    const r = build(clone());
+    const m = JSON.parse(readFileSync(path.join(r.dist, 'site.webmanifest'), 'utf8'));
+    assert.equal(m.theme_color, '#0E2C52');
+    assert.equal(m.background_color, '#FFF8EF');
+    for (const i of m.icons) {
+      assert.doesNotMatch(i.src, /^(https?:)?\/\/|^\//);
+      assert.ok(existsSync(path.join(r.dist, i.src)), i.src);
+    }
+  });
+  test('the contact button lists exactly the channels given (decision table: none, phone only, all four)', () => {
+    const none = build(clone());
+    for (const f of htmlFiles(none.dist)) assert.doesNotMatch(page(none.dist, f), /class="fab"/, f);
+    const one = clone();
+    one.contact.phone = '0900 000 000';
+    const r1 = build(one);
+    const fab1 = /<details class="fab">[\s\S]*?<\/details>/.exec(page(r1.dist, 'index.html'))[0];
+    assert.match(fab1, /href="tel:0900000000"/);
+    assert.doesNotMatch(fab1, /zalo\.me|m\.me|maps/);
+    const all = filled();
+    all.contact.messenger = 'https://m.me/quan-mau';
+    const r4 = build(all);
+    const fab4 = /<details class="fab">[\s\S]*?<\/details>/.exec(page(r4.dist, 'en/index.html'))[0];
+    assert.equal((fab4.match(/<li>/g) || []).length, 4);
+    for (const want of ['tel:', 'https://zalo.me/', 'https://m.me/quan-mau', 'https://maps.app.goo.gl/mau123']) assert.ok(fab4.includes(want), want);
+    assert.match(fab4, /rel="noopener" target="_blank"/);
+  });
+  test('the dish search index lists every dish once, with its anchor on the menu page, and no markup', () => {
+    const r = build(clone());
+    const html = page(r.dist, 'index.html');
+    const idx = JSON.parse(/<script type="application\/json" id="dish-index">([\s\S]*?)<\/script>/.exec(html)[1]);
+    const dishes = BASE.menu.categories.flatMap((c) => c.items);
+    assert.equal(idx.length, dishes.length);
+    const menu = page(r.dist, 'thuc-don.html');
+    for (const d of idx) {
+      const id = d.h.split('#')[1];
+      assert.match(d.h, /^thuc-don\.html#mon-[a-z0-9-]+$/);
+      assert.ok(menu.includes(`id="${id}"`), id);
+    }
+    assert.equal(new Set(idx.map((d) => d.h)).size, idx.length, 'anchors are unique');
+  });
+  test('no menu yet: no search button, no search index', () => {
+    const d = clone();
+    d.menu.confirmed = false;
+    for (const c of d.menu.categories) for (const it of c.items) it.price = null;
+    const r = build(d);
+    assert.equal(r.ok, true, r.out);
+    assert.doesNotMatch(page(r.dist, 'index.html'), /search-btn|dish-index/);
+  });
+});

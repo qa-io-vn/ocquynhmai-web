@@ -25,11 +25,11 @@ test.describe('evening theme: dark from 17:30 (included) to 05:00 (excluded), sh
     });
   }
 
-  test('the dark theme really changes the colours (Bảng đen ground, Ớt chín accent)', async ({ page }) => {
+  test('the dark theme really changes the colours (Xanh Đêm ground, Cam Chín accent)', async ({ page }) => {
     await themeAt(page, shopTime('20:00'));
     const c = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() }));
-    expect(c.bg).toBe('rgb(31, 42, 36)');
-    expect(c.accent).toBe('#FF7A5C');
+    expect(c.bg).toBe('rgb(10, 26, 48)');
+    expect(c.accent).toBe('#FF9A52');
   });
 });
 

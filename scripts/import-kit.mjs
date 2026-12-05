@@ -23,7 +23,8 @@ const files = {};
 
 files['logo-ngang.svg'] = plain(L.lockupHeader());
 files['logo-ngang-nen-toi.svg'] = plain(L.lockupHeader({ dark: true }));
-files['logo-chan-trang.svg'] = plain(L.lockupH({ variant: 'reverse' }));
+// the footer prints the tagline as text right under it, so its logo is the name alone
+files['logo-chan-trang.svg'] = plain(L.wordmark({ variant: 'reverse', tag: false }));
 files['logo-dung.svg'] = plain(L.lockupS());
 files['dau-hieu.svg'] = plain(L.mark(512));
 files['dau-hieu-nen-toi.svg'] = sq(L.markInner(L.revOpts()));
@@ -48,7 +49,7 @@ await rm(fonts, { recursive: true, force: true });
 await mkdir(fonts, { recursive: true });
 for (const f of await readdir(path.join(kit, 'fonts'))) if (f.endsWith('.woff2')) await copyFile(path.join(kit, 'fonts', f), path.join(fonts, f));
 await mkdir(path.join(root, 'licenses'), { recursive: true });
-for (const f of ['OFL-Baloo2.txt', 'OFL-BeVietnamPro.txt']) await copyFile(path.join(kit, 'fonts', f), path.join(root, 'licenses', f));
+for (const f of ['OFL-Baloo2.txt', 'OFL-BeVietnamPro.txt', 'OFL-PaytoneOne.txt']) await copyFile(path.join(kit, 'fonts', f), path.join(root, 'licenses', f));
 
 // the icons: the small mark as the SVG favicon, the guest app icon (square, deep-blue ground) as the PNG ones
 const stat = path.join(root, 'src', 'static');

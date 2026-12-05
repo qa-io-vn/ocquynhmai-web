@@ -124,7 +124,7 @@ function header(data, page, lang) {
   const links = PAGES.map((p) => `<li><a href="${href(p.key, lang)}"${p.key === page.key ? ' aria-current="page"' : ''}>${t.nav[p.key]}</a></li>`).join('');
   return `<header class="site-header">
   <div class="wrap bar">
-    <a class="logo" href="${href('home', lang)}">${art(lang, 'logo-ngang.svg', 190, { alt: t.home, cls: 'l-day' })}${art(lang, 'logo-ngang-nen-toi.svg', 190, { alt: t.home, cls: 'l-night' })}</a>
+    <a class="logo" href="${href('home', lang)}">${art(lang, 'logo-ngang.svg', 230, { alt: t.home, cls: 'l-day' })}${art(lang, 'logo-ngang-nen-toi.svg', 230, { alt: t.home, cls: 'l-night' })}</a>
     ${search(data, lang)}
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-open="${t.openMenu}" data-close="${t.closeMenu}"><span class="sr-only">${t.openMenu}</span><span class="bars" aria-hidden="true"></span></button>
     <div class="nav-panel" id="site-nav">

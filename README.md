@@ -75,7 +75,7 @@ Những câu dưới đây có trong bộ thiết kế nhưng **không** có tr�
 ## Kỹ thuật
 
 - HTML tĩnh, một tệp CSS, hai tệp JavaScript nhỏ (`theme.js` trong `<head>`, `site.js` chạy sau). Không framework, không công cụ theo dõi, không tải gì từ bên ngoài, không gửi gì đi (CSP: `default-src 'none'`, `font-src 'self'`, `connect-src 'none'`, `form-action 'none'`).
-- Phông **Baloo 2** (tiêu đề) và **Be Vietnam Pro** (chữ thường), SIL OFL 1.1 (giấy phép trong `licenses/`), tệp woff2 latin + vietnamese **tự host** trong `src/fonts/` (CSP `font-src 'self'`); bản dựng chỉ chép những tệp CSS dùng. Chữ trong logo là đường viền SVG.
+- Phông **Baloo 2** (tiêu đề) và **Be Vietnam Pro** (chữ thường), SIL OFL 1.1 (giấy phép trong `licenses/`), tệp woff2 latin + vietnamese **tự host** trong `src/fonts/` (CSP `font-src 'self'`); bản dựng chỉ chép những tệp CSS dùng. Logo chữ "Nhãn Dán" vẽ từ **Paytone One** (SIL OFL 1.1, giấy phép trong `licenses/`) thành đường viền SVG, không tải phông này.
 - `site.webmanifest` (CSP `manifest-src 'self'`) với biểu tượng app khách 192 và 512 px.
 - Liên kết tương đối ở mọi nơi nên chạy được dưới đường dẫn con (riêng `404.html` có `<base>`).
 - Từ điện thoại 360 px đến máy tính 1440 px, WCAG 2.2 AA ở cả hai giao diện, dùng được bằng bàn phím, có liên kết “Bỏ qua”, vùng bấm tối thiểu 44 px, tôn trọng `prefers-reduced-motion`. Tắt JavaScript vẫn xem được hết.

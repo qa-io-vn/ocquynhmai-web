@@ -179,7 +179,7 @@ main:focus {
   border-radius: 6px;
 }
 .logo img {
-  width: 190px;
+  width: 230px;
 }
 .l-night,
 [data-theme="dark"] .l-day {
@@ -1095,7 +1095,7 @@ section.s {
     flex-wrap: wrap;
   }
   .logo img {
-    width: 168px;
+    width: 200px;
   }
   .js .search-btn {
     order: 0;
@@ -1332,7 +1332,7 @@ section.s {
     width: 48px;
   }
   .logo img {
-    width: 150px;
+    width: 176px;
   }
   .bar {
     gap: 8px;

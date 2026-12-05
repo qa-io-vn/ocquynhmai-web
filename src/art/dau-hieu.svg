@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><clipPath id="c5"><circle cx="256" cy="256" r="240"/></clipPath></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><clipPath id="c2"><circle cx="256" cy="256" r="240"/></clipPath></defs>
   <circle cx="256" cy="256" r="240" fill="#0E2C52"/>
-  <g clip-path="url(#c5)">
+  <g clip-path="url(#c2)">
     <path d="M0 372 C60 340 110 340 170 372 S280 404 340 372 S450 340 512 372 V512 H0Z" fill="#FFF8EF"/>
     <path d="M0 424 C60 400 110 400 170 424 S280 448 340 424 S450 400 512 424" fill="none" stroke="#0E2C52" stroke-width="12" stroke-linecap="round"/>
   </g>

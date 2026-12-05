@@ -302,7 +302,7 @@ describe('kit v2: Messenger link, the form flags, fonts, manifest and the contac
     for (const f of named) assert.ok(existsSync(path.join(r.dist, 'assets', 'fonts', f)), f);
     assert.ok(named.some((f) => f.includes('vietnamese')));
     assert.doesNotMatch(css, /url\((["']?)(https?:)?\/\//, 'no font or image from outside');
-    for (const f of ['OFL-Baloo2.txt', 'OFL-BeVietnamPro.txt']) assert.match(readFileSync(path.join(root, 'licenses', f), 'utf8'), /SIL OPEN FONT LICENSE/i);
+    for (const f of ['OFL-Baloo2.txt', 'OFL-BeVietnamPro.txt', 'OFL-PaytoneOne.txt']) assert.match(readFileSync(path.join(root, 'licenses', f), 'utf8'), /SIL OPEN FONT LICENSE/i);
   });
   test('site.webmanifest: relative icons that exist, the brand colours', () => {
     const r = build(clone());

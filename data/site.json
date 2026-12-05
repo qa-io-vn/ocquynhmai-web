@@ -59,7 +59,7 @@
         "en": "Snails",
         "items": [
           { "vi": "Ốc hương", "en": "Sweet snails", "art": "oc", "price": 120000, "ways": ["Xào bơ tỏi", "Rang muối", "Hấp sả"], "top": "Xào bơ tỏi" },
-          { "vi": "Ốc móng tay", "en": "Razor clams", "art": "oc", "price": 70000, "ways": ["Xào me", "Xào bơ tỏi", "Nướng mỡ hành"], "top": "Xào me" },
+          { "vi": "Ốc móng tay", "en": "Razor clams", "art": "mongtay", "price": 70000, "ways": ["Xào me", "Xào bơ tỏi", "Nướng mỡ hành"], "top": "Xào me" },
           { "vi": "Ốc len", "en": "Mud creepers", "art": "oc", "price": 70000, "ways": ["Xào dừa", "Xào me"], "top": "Xào dừa" },
           { "vi": "Ốc mỡ", "en": "Fat snails", "art": "oc", "price": 60000, "ways": ["Xào me", "Luộc", "Xào bơ tỏi"], "top": "Xào me" },
           { "vi": "Ốc bươu", "en": "Apple snails", "art": "oc", "price": 50000, "ways": ["Luộc", "Hấp sả", "Nướng tiêu"], "top": "Hấp sả" }

@@ -50,15 +50,25 @@ test.describe('the kit v2: Đèn Biển', () => {
     expect(await read(Object.keys(THEME.dark))).toEqual(THEME.dark);
   });
 
-  test('the hero: Xanh Khơi ground under the lamps, the round mark, Kem Muối heading with "Ốc" in Cam Chín', async ({ page }) => {
+  test('the hero by day: Cam Lửa ground under the lamps, the round mark, Xanh Khơi heading with "Ốc" in white', async ({ page }) => {
     await page.goto('index.html');
     const hero = page.locator('.hero');
-    expect(await hero.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(14, 44, 82)');
+    expect(await hero.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(242, 106, 27)');
     expect(await hero.evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('assets/art/day-den.svg');
-    expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 248, 239)');
-    expect(await page.locator('.hero h1 em').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 154, 82)');
+    expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(14, 44, 82)');
+    expect(await page.locator('.hero h1 em').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 255, 255)');
+    expect(await page.locator('.hero .kick').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(14, 44, 82)');
     await expect(page.locator('.hero img.mark')).toHaveAttribute('src', 'assets/art/dau-hieu-nen-toi.svg');
     await expect(page.locator('.hero h1')).toHaveText('Ốc, sò, nghêu, cua ghẹ – nấu theo cách bạn chọn.');
+  });
+
+  test('the hero after 17:30: the sea at night (Xanh Khơi), Kem Muối heading with "Ốc" in Cam Chín, Vàng Đèn kicker', async ({ page }) => {
+    await page.goto('index.html');
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    expect(await page.locator('.hero').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(14, 44, 82)');
+    expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 248, 239)');
+    expect(await page.locator('.hero h1 em').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 154, 82)');
+    expect(await page.locator('.hero .kick').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 201, 60)');
   });
 
   test('no drawing of the old direction (Biển Sơn Tay) is left on any page', async ({ page }) => {

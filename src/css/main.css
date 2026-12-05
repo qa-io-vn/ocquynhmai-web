@@ -1,7 +1,7 @@
 /* Ốc Quỳnh Mai: one stylesheet, after the design kit v2 "Đèn Biển" (orange and blue with a little yellow).
    The colour custom properties (--surface, --ink, --accent …) come first in the built file, from data/theme.json.
    Brand constants that never change with the theme: Xanh Khơi #0E2C52, Xanh Đêm #0A1A30, Kem Muối #FFF8EF,
-   Vàng Đèn #FFC93C (only lamps, badges and the "most ordered" dot), Cam Lửa #F26A1B (shapes, never small text).
+   Vàng Đèn #FFC93C (only lamps, badges and the "most ordered" dot), Cam Lửa #F26A1B (the day hero band and shapes; text on it is Xanh Khơi, never small orange text).
    One accent on screen: Cam Cháy by day, Cam Chín after 17:30, for prices and the order actions.
    Fonts: Baloo 2 (headings) and Be Vietnam Pro (text), SIL OFL 1.1, self-hosted (font-src 'self'). */
 
@@ -31,12 +31,25 @@
   --cam-lua: #f26a1b;
   --cam-chin: #ff9a52;
   --suong: #e7eff9;
+  /* the hero band: Cam Lửa by day with Xanh Khơi text; the sea at night (Xanh Khơi) after 17:30 */
+  --hero-em: #ffffff;
+  --hero-kick: var(--khoi);
+  --hero-lead: var(--khoi);
+  --hero-chip: rgba(14, 44, 82, 0.55);
+  --hero-open-bg: rgba(255, 248, 239, 0.4);
+  --hero-open-line: rgba(14, 44, 82, 0.35);
   --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --display: "Baloo 2", "Be Vietnam Pro", system-ui, sans-serif;
   color-scheme: light;
 }
 [data-theme="dark"] {
   color-scheme: dark;
+  --hero-em: var(--cam-chin);
+  --hero-kick: var(--vang);
+  --hero-lead: #dbe5f2;
+  --hero-chip: rgba(255, 248, 239, 0.45);
+  --hero-open-bg: rgba(255, 201, 60, 0.12);
+  --hero-open-line: rgba(255, 201, 60, 0.45);
 }
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -384,14 +397,14 @@ main:focus {
   background: var(--tone-2-soft);
 }
 
-/* hero: the sea at night (Xanh Khơi) under a string of lamps; the round mark on the right */
+/* hero: Cam Lửa by day, the sea at night (Xanh Khơi) after 17:30, under a string of lamps; the round mark on the right */
 .hero {
-  background-color: var(--khoi);
+  background-color: var(--hero);
   background-image: url("art/day-den.svg");
   background-repeat: repeat-x;
   background-position: center top;
   background-size: 1200px 56px;
-  color: var(--kem);
+  color: var(--hero-ink);
   padding: 84px 0 76px;
 }
 .hero .wrap {
@@ -408,7 +421,7 @@ main:focus {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   font-weight: 800;
-  color: var(--vang);
+  color: var(--hero-kick);
 }
 .hero h1 {
   font-size: 54px;
@@ -419,11 +432,11 @@ main:focus {
 }
 .hero h1 em {
   font-style: normal;
-  color: var(--cam-chin);
+  color: var(--hero-em);
 }
 .hero .lead {
   font-size: 18px;
-  color: #dbe5f2;
+  color: var(--hero-lead);
   max-width: 560px;
 }
 .cta {
@@ -433,7 +446,7 @@ main:focus {
   flex-wrap: wrap;
 }
 .hero .btn.line {
-  color: var(--kem);
+  color: var(--hero-ink);
 }
 .open {
   display: inline-flex;
@@ -442,8 +455,8 @@ main:focus {
   flex-wrap: wrap;
   margin-top: 22px;
   font-size: 15px;
-  background: rgba(255, 201, 60, 0.12);
-  border: 1px solid rgba(255, 201, 60, 0.45);
+  background: var(--hero-open-bg);
+  border: 1px solid var(--hero-open-line);
   padding: 6px 14px;
   border-radius: 999px;
 }
@@ -478,7 +491,7 @@ main:focus {
   margin-top: 16px;
 }
 .ways-strip li {
-  border: 1.5px solid rgba(255, 248, 239, 0.45);
+  border: 1.5px solid var(--hero-chip);
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 14px;

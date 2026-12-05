@@ -2,16 +2,16 @@
   "light": {
     "surface": "#FFF8EF",
     "surface_raised": "#FFFFFF",
-    "surface_sunken": "#E7EFF9",
+    "surface_sunken": "#FDE8DA",
     "ink": "#0E2C52",
     "ink_muted": "#4B5D73",
     "line": "#E6DDD0",
     "accent": "#B93C0A",
     "accent_ink": "#FFFFFF",
     "highlight": "#B93C0A",
-    "hero": "#0E2C52",
-    "hero_ink": "#FFF8EF",
-    "tile": "#FFF8EF",
+    "hero": "#F26A1B",
+    "hero_ink": "#0E2C52",
+    "tile": "#0E2C52",
     "line_strong": "#6E7E92",
     "badge": "#FFC93C",
     "badge_ink": "#0E2C52",
@@ -34,7 +34,7 @@
     "tone_3_ink": "#FFFFFF",
     "tone_3_soft": "#FFF2CF",
     "art_plate": "#FFFFFF",
-    "primary": "#B93C0A"
+    "primary": "#F26A1B"
   },
   "dark": {
     "surface": "#0A1A30",

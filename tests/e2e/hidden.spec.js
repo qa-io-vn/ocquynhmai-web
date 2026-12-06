@@ -18,16 +18,18 @@ test.describe('unknown facts are hidden, not tagged', () => {
     });
   }
 
-  test('the find-us page shows one calm line beside the signboard instead of empty fields', async ({ page }) => {
-    for (const [f, line] of [
-      ['tim-quan.html', 'Địa chỉ và giờ mở cửa: quán sẽ đăng sớm.'],
-      ['en/find-us.html', 'The address and opening hours will be posted soon.'],
+  test('the find-us page shows the hours and one calm line for the address, no empty fields', async ({ page }) => {
+    for (const [f, row, line] of [
+      ['tim-quan.html', 'Thứ Hai – Chủ Nhật: 16:00 – 23:30', 'Địa chỉ: quán sẽ đăng sớm.'],
+      ['en/find-us.html', 'Mon – Sun: 16:00 – 23:30', 'The address will be posted soon.'],
     ]) {
       await page.goto(f);
-      await expect(page.locator('main .soon p')).toHaveText(line);
-      await expect(page.locator('main .soon img')).toBeVisible();
-      await expect(page.locator('main .sign-box img')).toBeVisible();
-      await expect(page.locator('main dl, main .btn, main .map')).toHaveCount(0);
+      await expect(page.locator('main dt')).toHaveCount(1);
+      await expect(page.locator('main dd')).toHaveText(row);
+      await expect(page.locator('main .find-note')).toHaveText(line);
+      await expect(page.locator('main .find-note')).toBeVisible();
+      await expect(page.locator('main .soon, main .btn, main .map')).toHaveCount(0);
+      expect(await page.locator('main').innerText()).not.toMatch(/giờ mở cửa: quán sẽ đăng sớm|opening hours will be posted/i);
     }
   });
 
@@ -41,10 +43,11 @@ test.describe('unknown facts are hidden, not tagged', () => {
     await expect(page.locator('.sig-note')).toHaveText('Indicative prices; they may change with the season.');
   });
 
-  test('nothing about the shop that it has not given: no phone, address, hours chip, map or directions', async ({ page }) => {
+  test('nothing about the shop that it has not given: no phone, address, map or directions; the hours chip only where the hours are', async ({ page }) => {
     for (const p of PAGES) {
       await page.goto(p.file);
-      await expect(page.locator('a[href^="tel:"], .map, .open, .contact, .legal, #hours-data'), p.file).toHaveCount(0);
+      await expect(page.locator('a[href^="tel:"], .map, .contact, .legal'), p.file).toHaveCount(0);
+      await expect(page.locator('.open, #hours-data'), p.file).toHaveCount(p.key === 'home' || p.key === 'find' ? 2 : 0);
       await expect(page.getByRole('link', { name: /^(Chỉ đường|Directions)/ }), p.file).toHaveCount(0);
       expect(await page.locator('body').innerText(), p.file).not.toMatch(/tới khuya|till late/i);
     }

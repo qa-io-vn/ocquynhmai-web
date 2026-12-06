@@ -69,6 +69,8 @@ export const S = {
     findTitle: 'Cửa hàng',
     findSub: 'Đến bằng xe máy là tiện nhất.',
     findSoon: 'Địa chỉ và giờ mở cửa: quán sẽ đăng sớm.',
+    // the find-us card while it shows other facts (such as the hours) but not the address yet
+    addressSoon: 'Địa chỉ: quán sẽ đăng sớm.',
     parking: 'Gửi xe',
     mapsButton: 'Chỉ đường Google Maps',
     footerNav: 'Trang',
@@ -162,6 +164,7 @@ export const S = {
     findTitle: 'Our shop',
     findSub: 'Easiest by motorbike.',
     findSoon: 'The address and opening hours will be posted soon.',
+    addressSoon: 'The address will be posted soon.',
     parking: 'Parking',
     mapsButton: 'Directions in Google Maps',
     footerNav: 'Pages',

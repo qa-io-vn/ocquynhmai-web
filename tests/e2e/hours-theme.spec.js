@@ -101,18 +101,47 @@ test.describe('openState decision table (shop hours, overnight rows)', () => {
 });
 
 test.describe('the "open now" line on the home page', () => {
-  test('while the shop has not given its hours there is no line at all, not a guess or a tag', async ({ page }) => {
+  // the committed data: every day 16:00–23:30 (sample hours); the clock is fixed per test, never the wall clock
+  const committed = [
+    ['index.html', shopTime('10:00'), 'Đang nghỉ · mở lại lúc 16:00', true],
+    ['index.html', shopTime('20:00'), 'Đang mở · đến 23:30', false],
+    ['index.html', shopTime('23:30'), 'Đang nghỉ · mở lại lúc 16:00, Thứ Bảy', true],
+    ['en/index.html', shopTime('16:00'), 'Open now · until 23:30', false],
+    ['en/find-us.html', shopTime('23:29'), 'Open now · until 23:30', false],
+    ['tim-quan.html', shopTime('15:59'), 'Đang nghỉ · mở lại lúc 16:00', true],
+  ];
+  for (const [file, when, text, closed] of committed) {
+    test(`committed hours, ${file} at ${when.toISOString()}: "${text}"`, async ({ page }) => {
+      await page.clock.setFixedTime(when);
+      await page.goto(file);
+      await expect(page.locator('[data-hours-status]')).toHaveCount(1);
+      await expect(page.locator('[data-hours-status]')).toBeVisible();
+      await expect(page.locator('[data-hours-status]')).toHaveText(text);
+      if (closed) await expect(page.locator('[data-hours-status]')).toHaveClass(/is-closed/);
+      else await expect(page.locator('[data-hours-status]')).not.toHaveClass(/is-closed/);
+    });
+  }
+
+  test('without hours there is no line at all, not a guess or a tag', async ({ page, problems }) => {
+    await page.route('**/index.html', async (route) => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: stripHours(await res.text()) });
+    });
     await page.goto('index.html');
     await expect(page.locator('.hero .open, [data-hours-status], #hours-data')).toHaveCount(0);
+    expect(problems).toEqual([]);
   });
 
-  /** The page as it will be once the shop gives its hours (the build writes these two elements then). */
+  /** The page without the hours chip and the hours data the build wrote (so a test can put in its own). */
+  const stripHours = (html) => html.replace(/<p class="open" data-hours-status[^>]*>[\s\S]*?<\/p>/g, '').replace(/<script type="application\/json" id="hours-data">[^<]*<\/script>/g, '');
+
+  /** The page with the test's ROWS as the shop's hours (the build writes these two elements). */
   async function withHours(page, lang = 'vi') {
     const file = lang === 'vi' ? 'index.html' : 'en/index.html';
     await page.route(`**/${file}`, async (route) => {
       const res = await route.fetch();
       const t = lang === 'vi' ? ['Đang mở · đến', 'Đang nghỉ · mở lại lúc'] : ['Open now · until', 'Closed · opens at'];
-      const html = (await res.text()).replace(
+      const html = stripHours(await res.text()).replace(
         /(<div class="cta">[\s\S]*?<\/div>)/,
         `$1<p class="open" data-hours-status data-open-until="${t[0]}" data-closed-opens="${t[1]}" hidden><span class="dot" aria-hidden="true"></span><span data-text></span></p>`,
       ).replace('</main>', `<script type="application/json" id="hours-data">${JSON.stringify(ROWS)}</script></main>`);
@@ -140,7 +169,7 @@ test.describe('the "open now" line on the home page', () => {
   test('a broken hours block leaves the line hidden and throws nothing', async ({ page, problems }) => {
     await page.route('**/index.html', async (route) => {
       const res = await route.fetch();
-      const html = (await res.text()).replace(/(<div class="cta">[\s\S]*?<\/div>)/, '$1<p class="open" data-hours-status hidden><span data-text></span></p>').replace('</main>', '<script type="application/json" id="hours-data">{not json</script></main>');
+      const html = stripHours(await res.text()).replace(/(<div class="cta">[\s\S]*?<\/div>)/, '$1<p class="open" data-hours-status hidden><span data-text></span></p>').replace('</main>', '<script type="application/json" id="hours-data">{not json</script></main>');
       await route.fulfill({ response: res, body: html });
     });
     await page.goto('index.html');

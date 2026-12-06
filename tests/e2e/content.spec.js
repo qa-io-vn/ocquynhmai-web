@@ -17,9 +17,15 @@ test.describe('facts the shop has not given yet are left out, never made up', ()
     });
   }
 
-  test('the home page has no visit section while hours, address and contacts are missing', async ({ page }) => {
+  test('the home page visit section holds only the hours card while address and contacts are missing', async ({ page }) => {
     await page.goto('index.html');
-    await expect(page.locator('#visit-title, #hours-title')).toHaveCount(0);
+    await expect(page.locator('#visit-title')).toHaveText('Ghé quán');
+    const visit = page.locator('section[aria-labelledby="visit-title"]');
+    await expect(visit.locator('.card')).toHaveCount(1);
+    await expect(visit.locator('table.hours tbody tr')).toHaveCount(1);
+    await expect(visit.locator('table.hours th')).toHaveText('Thứ Hai – Chủ Nhật');
+    await expect(visit.locator('table.hours td')).toHaveText('16:00 – 23:30');
+    await expect(visit.locator('.contact, .map, a, address')).toHaveCount(0);
     await expect(page.locator('.hero .cta .btn')).toHaveCount(1);
     await expect(page.locator('.hero .cta .btn')).toHaveText('Xem thực đơn');
   });

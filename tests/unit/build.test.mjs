@@ -84,22 +84,38 @@ describe('the committed data/site.json (sample menu confirmed; contact, hours an
       assert.doesNotMatch(html, /google\.com\/maps|maps\.app\.goo\.gl/, `${f}: a map link`);
     }
   });
-  test('the structured data says only what is known: a Restaurant with its menu, no address, phone or hours', () => {
+  test('the structured data says only what is known: a Restaurant with its menu and hours, no address, phone or map', () => {
     const ld = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(page(r.dist, 'index.html'))[1]);
     assert.equal(ld['@type'], 'Restaurant');
     assert.equal(ld.name, 'Ốc Quỳnh Mai');
     assert.equal(ld.slogan, 'Ốc, sò, nghêu, cua ghẹ – nấu theo cách bạn chọn.');
-    for (const k of ['address', 'telephone', 'openingHoursSpecification', 'hasMap', 'priceRange']) assert.equal(ld[k], undefined, k);
+    assert.deepEqual(ld.openingHoursSpecification, [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((d) => `https://schema.org/${d}`),
+        opens: '16:00',
+        closes: '23:30',
+      },
+    ]);
+    for (const k of ['address', 'telephone', 'hasMap', 'priceRange']) assert.equal(ld[k], undefined, k);
   });
   test('no order button or ordering address anywhere', () => {
     for (const f of htmlFiles(r.dist)) assert.doesNotMatch(page(r.dist, f), /Đặt món|order\.[a-z]|\/order|zalo\.me/i, f);
   });
-  test('no hours script block while hours are missing', () => {
-    for (const f of htmlFiles(r.dist)) assert.doesNotMatch(page(r.dist, f), /id="hours-data"/, f);
+  test('the hours script block carries only days, open and close, on the home and find-us pages only', () => {
+    const block = '<script type="application/json" id="hours-data">[{"days":[0,1,2,3,4,5,6],"open":"16:00","close":"23:30"}]</script>';
+    for (const f of htmlFiles(r.dist).map((x) => x.replace(/\\/g, '/'))) {
+      const html = page(r.dist, f);
+      if (['index.html', 'tim-quan.html', 'en/index.html', 'en/find-us.html'].includes(f)) assert.ok(html.includes(block), f);
+      else assert.doesNotMatch(html, /id="hours-data"/, f);
+    }
   });
   test('the previews (meta description, og:description) say nothing is pending', () => {
     for (const f of htmlFiles(r.dist)) for (const m of metas(page(r.dist, f))) assert.doesNotMatch(m, /cập nhật|coming soon/i, f);
-    for (const m of metas(page(r.dist, 'tim-quan.html'))) assert.match(m, /quán sẽ đăng sớm/);
+    for (const m of metas(page(r.dist, 'tim-quan.html'))) {
+      assert.match(m, /^Tìm Ốc Quỳnh Mai: giờ mở cửa của quán ốc\./);
+      assert.doesNotMatch(m, /địa chỉ|đăng sớm/);
+    }
     for (const m of metas(page(r.dist, 'thuc-don.html'))) assert.doesNotMatch(m, /đăng sớm/);
   });
 });
@@ -130,6 +146,7 @@ describe('the previews follow the data (decision table: menu.confirmed, ordering
     ['everything', (d) => d, /địa chỉ, giờ mở cửa, số điện thoại và chỗ gửi xe của quán ốc/],
     ['only the address', (d) => ((d.hours.rows = []), (d.contact.phone = null), (d.contact.parking = null), d), /Tìm Ốc Quỳnh Mai: địa chỉ của quán ốc\./],
     ['no address', (d) => ((d.contact.address = null), (d.contact.mapsLink = null), d), /giờ mở cửa, số điện thoại và chỗ gửi xe/],
+    ['only the hours', (d) => ((d.contact = Object.fromEntries(Object.keys(d.contact).map((k) => [k, null]))), d), /^Tìm Ốc Quỳnh Mai: giờ mở cửa của quán ốc\./],
     ['nothing', (d) => ((d.contact = Object.fromEntries(Object.keys(d.contact).map((k) => [k, null]))), (d.hours.rows = []), d), /quán sẽ đăng sớm tại trang này\.$/],
   ];
   for (const [name, change, re] of cases) {
@@ -139,6 +156,30 @@ describe('the previews follow the data (decision table: menu.confirmed, ordering
       for (const m of metas(page(r.dist, 'tim-quan.html'))) {
         assert.match(m, re, name);
         assert.ok(m.length > 60 && m.length < 200, `${name}: ${m.length}`);
+      }
+    });
+  }
+  // the find-us page itself: its calm line names only what is still missing (never "hours soon" beside the hours)
+  const none = (d) => ((d.contact = Object.fromEntries(Object.keys(d.contact).map((k) => [k, null]))), d);
+  const findCases = [
+    ['nothing', (d) => ((d.hours.rows = []), none(d)), { soon: true, note: false, hours: false }],
+    ['only the hours', none, { soon: false, note: true, hours: true }],
+    ['only the address', (d) => ((d.hours.rows = []), (d.contact.phone = null), (d.contact.parking = null), d), { soon: false, note: false, hours: false }],
+    ['everything', (d) => d, { soon: false, note: false, hours: true }],
+  ];
+  const FIND = [
+    ['tim-quan.html', 'Địa chỉ và giờ mở cửa: quán sẽ đăng sớm.', 'Địa chỉ: quán sẽ đăng sớm.', '<dt>Giờ mở cửa</dt>'],
+    ['en/find-us.html', 'The address and opening hours will be posted soon.', 'The address will be posted soon.', '<dt>Opening hours</dt>'],
+  ];
+  for (const [name, change, want] of findCases) {
+    test(`find-us page, ${name} known: the "address and hours soon" line ${want.soon ? 'shown' : 'hidden'}, the "address soon" line ${want.note ? 'shown' : 'hidden'}`, () => {
+      const r = build(change(complete()));
+      assert.equal(r.ok, true, r.out);
+      for (const [f, both, addr, hrs] of FIND) {
+        const html = page(r.dist, f);
+        assert.equal(html.includes(both), want.soon, `${name} ${f}: ${both}`);
+        assert.equal(html.includes(`<p class="find-note">${addr}</p>`), want.note, `${name} ${f}: ${addr}`);
+        assert.equal(html.includes(hrs), want.hours, `${name} ${f}: hours row`);
       }
     });
   }

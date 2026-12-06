@@ -27,7 +27,9 @@
     "legalName": null
   },
   "hours": {
-    "rows": [],
+    "rows": [
+      { "days": [0, 1, 2, 3, 4, 5, 6], "vi": "Thứ Hai – Chủ Nhật", "en": "Mon – Sun", "open": "16:00", "close": "23:30" }
+    ],
     "holidays": null
   },
   "story": null,

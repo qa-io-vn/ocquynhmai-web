@@ -49,6 +49,9 @@ function empty() {
   const d = structuredClone(BASE);
   d.menu.confirmed = false;
   for (const c of d.menu.categories) for (const it of c.items) it.price = null;
+  d.contact = Object.fromEntries(Object.keys(d.contact).map((k) => [k, null]));
+  d.hours = { rows: [], holidays: null };
+  d.story = null;
   return d;
 }
 
@@ -73,18 +76,19 @@ function full() {
   return d;
 }
 
-describe('the shipped data/site.json: the sample menu with its note; every other missing fact hidden', () => {
+describe('the shipped data/site.json: the sample menu with its note and the sample hours; every other missing fact hidden', () => {
   let r;
   before(() => {
     r = build(structuredClone(BASE));
   });
   test('builds', () => assert.equal(r.ok, true, r.out));
-  test('ordering is not live; the menu is confirmed with a price on every dish; contact facts are still empty', () => {
+  test('ordering is not live; the menu is confirmed with a price on every dish; sample hours every day; contact facts are still empty', () => {
     assert.equal(BASE.ordering?.live, false);
     assert.equal(BASE.menu.confirmed, true);
     for (const c of BASE.menu.categories) for (const it of c.items) assert.ok(Number.isInteger(it.price), it.vi);
     for (const [k, v] of Object.entries(BASE.contact)) assert.equal(v, null, k);
-    assert.deepEqual(BASE.hours.rows, []);
+    assert.deepEqual(BASE.hours.rows, [{ days: [0, 1, 2, 3, 4, 5, 6], vi: 'Thứ Hai – Chủ Nhật', en: 'Mon – Sun', open: '16:00', close: '23:30' }]);
+    assert.equal(BASE.hours.holidays, null);
     assert.equal(BASE.story, null);
   });
   test('the menu page lists every dish with its price and the note line', () => {
@@ -108,14 +112,37 @@ describe('the shipped data/site.json: the sample menu with its note; every other
       assert.doesNotMatch(html, PENDING, f);
       assert.doesNotMatch(html, QR_ORDER, f);
       assert.doesNotMatch(html, LATE, f);
-      assert.doesNotMatch(html, /class="contact|class="info|class="map|class="legal"|data-hours-status|>(Chỉ đường|Directions)</, f);
+      assert.doesNotMatch(html, /class="contact|class="map|class="legal"|href="tel:|>(Chỉ đường|Directions)</, f);
     }
   });
-  test('the find-us page shows only the calm line', () => assert.match(main(read(r.dist, 'tim-quan.html')), /<p>Địa chỉ và giờ mở cửa: quán sẽ đăng sớm\.<\/p>/));
-  test('the structured data names the menu, nothing else unknown', () => {
+  test('home: the hours chip and the hours card appear, with no address, contact or map card beside them', () => {
+    for (const [f, label] of [['index.html', 'Thứ Hai – Chủ Nhật'], ['en/index.html', 'Mon – Sun']]) {
+      const html = main(read(r.dist, f));
+      assert.match(html, /<p class="open" data-hours-status [^>]*hidden>/, f);
+      assert.ok(html.includes(`<th scope="row">${label}</th><td>16:00 – 23:30</td>`), f);
+      assert.match(html, /<div class="info one"><div class="card"><h3>[^<]+<\/h3><table class="hours">[^]*?<\/table><\/div><\/div>/, f);
+    }
+  });
+  test('the find-us page shows the hours and says only the address is coming, not the hours', () => {
+    for (const [f, row, note, old] of [
+      ['tim-quan.html', 'Thứ Hai – Chủ Nhật: 16:00 – 23:30', 'Địa chỉ: quán sẽ đăng sớm.', 'giờ mở cửa: quán sẽ đăng sớm'],
+      ['en/find-us.html', 'Mon – Sun: 16:00 – 23:30', 'The address will be posted soon.', 'opening hours will be posted soon'],
+    ]) {
+      const m = main(read(r.dist, f));
+      assert.ok(m.includes(`<dd>${row}</dd>`), f);
+      assert.ok(m.includes(`<p class="find-note">${note}</p>`), f);
+      assert.ok(!m.includes(old), f);
+      assert.match(m, /data-hours-status/, f);
+      assert.equal((m.match(/<dt>/g) || []).length, 1, `${f}: only the hours row`);
+      assert.doesNotMatch(m, /class="btn|class="map/, f);
+    }
+  });
+  test('the structured data names the menu and the hours, nothing else unknown', () => {
     const ld = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(read(r.dist, 'index.html'))[1]);
     assert.equal(ld.hasMenu, 'https://qa-io-vn.github.io/ocquynhmai-web/thuc-don.html');
-    for (const k of ['address', 'telephone', 'openingHoursSpecification', 'hasMap']) assert.equal(ld[k], undefined, k);
+    assert.equal(ld.openingHoursSpecification.length, 1);
+    assert.equal(ld.openingHoursSpecification[0].dayOfWeek.length, 7);
+    for (const k of ['address', 'telephone', 'hasMap']) assert.equal(ld[k], undefined, k);
   });
 });
 

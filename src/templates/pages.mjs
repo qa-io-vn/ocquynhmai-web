@@ -233,7 +233,7 @@ function find(data, lang) {
   <div class="find${maps ? '' : ' one'}">
     ${maps ? mapBox(data, lang, 'big') : ''}
     <div class="card">
-      ${k.hours ? hoursStatus(lang) : ''}${rows.length ? `<dl>${rows.join('')}</dl>` : ''}
+      ${k.hours ? hoursStatus(lang) : ''}${rows.length ? `<dl>${rows.join('')}</dl>` : ''}${k.address ? '' : `<p class="find-note">${t.addressSoon}</p>`}
       ${buttons.length ? `<div class="btns">${buttons.join('')}</div>` : ''}
     </div>
   </div>

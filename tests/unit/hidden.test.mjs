@@ -129,7 +129,7 @@ describe('the shipped data/site.json: the sample menu with its note and the samp
       ['en/find-us.html', 'Mon – Sun: 16:00 – 23:30', 'The address will be posted soon.', 'opening hours will be posted soon'],
     ]) {
       const m = main(read(r.dist, f));
-      assert.ok(m.includes(`<dd>${row}</dd>`), f);
+      assert.ok(m.includes(`<dd>${row.replace(/: (.+)$/, ': <span class="t">$1</span>')}</dd>`), f);
       assert.ok(m.includes(`<p class="find-note">${note}</p>`), f);
       assert.ok(!m.includes(old), f);
       assert.match(m, /data-hours-status/, f);

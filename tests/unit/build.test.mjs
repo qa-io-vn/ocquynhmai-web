@@ -205,11 +205,19 @@ describe('a filled data file (synthetic facts)', () => {
     const home = page(r.dist, 'index.html');
     assert.match(home, /href="https:\/\/zalo\.me\/0000000000"/);
     assert.match(home, /Nhắn Zalo trước/);
+    // a contact card shows the address of its link, with a place to break after each slash (never inside a word)
+    assert.ok(home.includes('<span class="v"><a href="https://zalo.me/0000000000" rel="noopener" target="_blank">zalo.me/<wbr>0000000000</a></span>'));
+    assert.ok(home.includes('<a href="https://facebook.com/trang-mau" rel="noopener" target="_blank">facebook.com/<wbr>trang-mau</a>'));
+    // the find page: a time range is one piece that never breaks in two
+    assert.match(html, /<dd>[^<]+: <span class="t">16:00 – 23:30<\/span>/);
   });
   test('the hours appear as a table and as data for the "open now" line', () => {
     const home = page(r.dist, 'index.html');
     assert.match(home, /<th scope="row">Thứ Hai – Thứ Năm<\/th><td>16:00 – 23:30<\/td>/);
     assert.match(home, /id="hours-data">\[\{"days":\[1,2,3,4\],"open":"16:00","close":"23:30"\}/);
+    // the holiday note: one cell across the table, after the day rows, in both languages
+    assert.match(home, /<tr class="hol"><td colspan="2"><b>Ngày lễ:<\/b> Báo trên Zalo OA<\/td><\/tr><\/tbody><\/table>/);
+    assert.match(page(r.dist, 'en/index.html'), /<tr class="hol"><td colspan="2"><b>Holidays:<\/b> Posted on Zalo OA<\/td><\/tr><\/tbody><\/table>/);
   });
   test('the structured data gains address, phone, map, hours and menu', () => {
     const ld = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(page(r.dist, 'en/index.html'))[1]);
@@ -234,6 +242,8 @@ describe('a filled data file (synthetic facts)', () => {
     const d = filled();
     d.contact.parking = '<script>alert(1)</script>';
     d.contact.address = '"><img src=x onerror=alert(1)>';
+    d.contact.facebook = 'https://facebook.com/a"><img src=x onerror=alert(2)>/b&c';
+    d.hours.holidays = { vi: '<b onclick=alert(3)>x</b>', en: '<i>y</i>' };
     const rr = build(d);
     assert.equal(rr.ok, true, rr.out);
     const html = page(rr.dist, 'tim-quan.html');
@@ -242,6 +252,12 @@ describe('a filled data file (synthetic facts)', () => {
     assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
     // inside the JSON-LD block too
     assert.doesNotMatch(page(rr.dist, 'index.html').split('application/ld+json')[1].split('</script>')[0], /<img/);
+    // the contact card's link (its text is cut up with <wbr>) and the holiday cell stay text as well
+    const home = page(rr.dist, 'index.html');
+    assert.doesNotMatch(home, /<img src=x|<b onclick/);
+    assert.ok(home.includes('>facebook.com/<wbr>a&quot;&gt;&lt;img src=x onerror=alert(2)&gt;/<wbr>b&amp;c</a>'), 'the link text is escaped');
+    assert.ok(home.includes('href="https://facebook.com/a&quot;&gt;&lt;img src=x onerror=alert(2)&gt;/b&amp;c"'), 'the link address is escaped');
+    assert.ok(home.includes('<td colspan="2"><b>Ngày lễ:</b> &lt;b onclick=alert(3)&gt;x&lt;/b&gt;</td>'), 'the holiday note is escaped');
   });
 });
 

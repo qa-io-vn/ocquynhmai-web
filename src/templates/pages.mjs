@@ -38,7 +38,7 @@ const menuNote = (data, lang, cls = 'menu-note') => {
 function hoursTable(data, lang) {
   const t = S[lang];
   const body = data.hours.rows.map((r) => `<tr><th scope="row">${esc(r[lang])}</th><td>${esc(r.open)} – ${esc(r.close)}</td></tr>`).join('');
-  const hol = known(data).holidays ? `<tr><th scope="row">${t.holidays}</th><td>${esc(pair(data.hours.holidays, lang))}</td></tr>` : '';
+  const hol = known(data).holidays ? `<tr class="hol"><td colspan="2"><b>${t.holidays}:</b> ${esc(pair(data.hours.holidays, lang))}</td></tr>` : '';
   return `<table class="hours"><caption class="sr-only">${t.hoursTitle}</caption><tbody>${body}${hol}</tbody></table>`;
 }
 
@@ -61,6 +61,8 @@ const signBoard = (data, lang) =>
 
 const phoneLink = (data) => `<a href="tel:${phoneDigits(data.contact.phone)}">${esc(data.contact.phone)}</a>`;
 const urlText = (url) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+/** A link that shows its own address; it may break after each "/" (a browser would otherwise cut it inside a word). */
+const urlLink = (url) => `<a href="${esc(url)}" rel="noopener" target="_blank">${esc(urlText(url)).replaceAll('/', '/<wbr>')}</a>`;
 
 // ---- pages ----------------------------------------------------------------------------------------
 
@@ -136,8 +138,8 @@ ${hoursData(data)}`;
   const info = card.length || maps ? `<div class="info${card.length && maps ? '' : ' one'}">${card.length ? `<div class="card">${card.join('')}</div>` : ''}${maps ? mapBox(data, lang) : ''}</div>` : '';
   const contacts = [
     k.phone ? [t.call, phoneLink(data)] : null,
-    k.zalo ? [t.zalo, ext(c.zaloOa, urlText(c.zaloOa))] : null,
-    k.facebook ? [t.facebook, ext(c.facebook, urlText(c.facebook))] : null,
+    k.zalo ? [t.zalo, urlLink(c.zaloOa)] : null,
+    k.facebook ? [t.facebook, urlLink(c.facebook)] : null,
     k.zalo ? [t.groups, t.groupsZalo] : null,
   ].filter(Boolean);
   const contactList = contacts.length ? `<ul class="contact contact-${contacts.length}">${contacts.map(([a, b]) => `<li class="card"><span class="k">${a}</span><span class="v">${b}</span></li>`).join('')}</ul>` : '';
@@ -213,7 +215,7 @@ function find(data, lang) {
   const c = data.contact;
   const rows = [];
   if (k.address) rows.push(`<div><dt>${t.address}</dt><dd>${esc(c.address)}</dd></div>`);
-  if (k.hours) rows.push(`<div><dt>${t.hoursTitle}</dt><dd>${data.hours.rows.map((r) => `${esc(r[lang])}: ${esc(r.open)} – ${esc(r.close)}`).join('<br>')}</dd></div>`);
+  if (k.hours) rows.push(`<div><dt>${t.hoursTitle}</dt><dd>${data.hours.rows.map((r) => `${esc(r[lang])}: <span class="t">${esc(r.open)} – ${esc(r.close)}</span>`).join('<br>')}</dd></div>`);
   if (k.phone) rows.push(`<div><dt>${t.phone}</dt><dd>${phoneLink(data)}</dd></div>`);
   if (k.parking) rows.push(`<div><dt>${t.parking}</dt><dd>${esc(c.parking)}</dd></div>`);
   const maps = mapsUrl(c);

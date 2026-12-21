@@ -1,5 +1,6 @@
 // Tiny static server for previews and tests. Serves dist/ under site.basePath from data/site.json, as GitHub Pages does.
 // usage: node scripts/serve.mjs [port]      (default 4173)  ->  http://localhost:4173<basePath>
+// startServer(port, dir) serves another built folder (the tests' synthetic shop); port 0 takes any free port.
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
@@ -14,7 +15,8 @@ const TYPES = {
   '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2',
 };
 
-export function startServer(port = 4173) {
+export function startServer(port = 4173, dir = root) {
+  const base = path.resolve(dir);
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
@@ -23,8 +25,9 @@ export function startServer(port = 4173) {
       if (!p.startsWith(PREFIX)) return send404(res);
       p = p.slice(PREFIX.length) || 'index.html';
       if (p.endsWith('/')) p += 'index.html';
-      const file = path.join(root, p);
-      if (!file.startsWith(root)) return send404(res);
+      const file = path.join(base, p);
+      // only inside the served folder: whole path parts, so a neighbour such as dist-old does not pass as "dist…"
+      if (file !== base && !file.startsWith(base + path.sep)) return send404(res);
       let target = file;
       try { if ((await stat(file)).isDirectory()) target = path.join(file, 'index.html'); } catch { /* falls through */ }
       const body = await readFile(target);
@@ -36,7 +39,7 @@ export function startServer(port = 4173) {
   });
   async function send404(res) {
     let body = 'Not found';
-    try { body = await readFile(path.join(root, '404.html')); } catch { /* ignore */ }
+    try { body = await readFile(path.join(base, '404.html')); } catch { /* ignore */ }
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(body);
   }

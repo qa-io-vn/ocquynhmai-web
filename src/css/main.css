@@ -40,6 +40,8 @@
   --hero-open-line: rgba(14, 44, 82, 0.35);
   --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --display: "Baloo 2", "Be Vietnam Pro", system-ui, sans-serif;
+  /* how much the page is enlarged on a big screen (see "big screens" at the end) */
+  --z: 1;
   color-scheme: light;
 }
 [data-theme="dark"] {
@@ -429,6 +431,8 @@ main:focus {
   font-weight: 800;
   margin: 14px 0 16px;
   letter-spacing: -0.01em;
+  /* lines of even length, so no word is left alone on the last one */
+  text-wrap: balance;
 }
 .hero h1 em {
   font-style: normal;
@@ -448,11 +452,12 @@ main:focus {
 .hero .btn.line {
   color: var(--hero-ink);
 }
-.open {
+/* the "open now" pill. p.open, not .open: the header's menu panel takes the class "open" too while it is unfolded,
+   and must not pick up the pill's border, rounding and padding */
+p.open {
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  flex-wrap: wrap;
   margin-top: 22px;
   font-size: 15px;
   background: var(--hero-open-bg);
@@ -460,17 +465,19 @@ main:focus {
   padding: 6px 14px;
   border-radius: 999px;
 }
-.open[hidden] {
+p.open[hidden] {
   display: none;
 }
-.open .dot {
+/* flex: none keeps the dot round and beside the words when they need two lines */
+p.open .dot {
+  flex: none;
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: var(--vang);
   box-shadow: 0 0 0 3px rgba(255, 201, 60, 0.3);
 }
-.open.is-closed .dot {
+p.open.is-closed .dot {
   background: var(--cam-chin);
   box-shadow: none;
 }
@@ -520,9 +527,10 @@ section.s {
 }
 
 /* dishes */
+/* minmax(0, 1fr): equal columns whatever the cards hold (1fr alone lets a long cooking way widen its column) */
 .sig {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
 }
 .dish {
@@ -578,10 +586,12 @@ section.s {
   font-variant-numeric: tabular-nums;
   margin-top: auto;
 }
+/* the unit stays whole ("/ kg"): in a narrow card it drops under the number instead of breaking in two */
 .price small {
   font-size: 13px;
   color: var(--ink-muted);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 /* QR ordering */
@@ -712,9 +722,21 @@ section.s {
   text-align: left;
   font-weight: 400;
 }
+/* the times take just the room they need and never break; the day names get the rest */
 .hours td {
   text-align: right;
   font-weight: 700;
+  width: 1%;
+  padding-left: 12px;
+  white-space: nowrap;
+}
+/* the holiday note: one cell across the table, so a long note wraps under the rows instead of squeezing them */
+.hours .hol td {
+  width: auto;
+  padding-left: 0;
+  text-align: left;
+  font-weight: 400;
+  white-space: normal;
 }
 .addr {
   font-size: 17px;
@@ -751,14 +773,14 @@ section.s {
 }
 .contact {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 .contact-3 {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .contact-2 {
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .contact-1 {
   grid-template-columns: minmax(0, 360px);
@@ -971,7 +993,7 @@ section.s {
 .find.one {
   grid-template-columns: minmax(0, 560px);
 }
-.find .card .open {
+.find .card p.open {
   margin: 0 0 16px;
 }
 .find .map.big {
@@ -991,6 +1013,11 @@ section.s {
 .find dd {
   font-size: 18px;
   font-weight: 700;
+}
+/* a time range ("16:00 – 23:30") and a phone number never break in two */
+.find dd .t,
+a[href^="tel:"] {
+  white-space: nowrap;
 }
 .find-note {
   margin-top: 16px;
@@ -1092,27 +1119,16 @@ section.s {
   justify-content: center;
 }
 
-/* phones */
-@media (max-width: 700px) {
+/* tablets and phones: the menu button instead of the row of links (the row needs a window about 860 px wide, and about
+   1000 px once the shop's directions button is there) */
+@media (max-width: 1023px) {
   .bar {
-    min-height: 64px;
     gap: 12px;
     flex-wrap: wrap;
-  }
-  .logo img {
-    width: 200px;
   }
   .js .search-btn {
     order: 0;
     margin-left: auto;
-  }
-  .search-panel {
-    position: fixed;
-    top: 64px;
-    bottom: 0;
-    max-height: none;
-    z-index: 20;
-    box-shadow: none;
   }
   .js .menu-btn {
     display: flex;
@@ -1177,6 +1193,56 @@ section.s {
     margin-left: 0;
     justify-content: space-between;
   }
+  /* contact cards two a row: four leave too little room for a link such as facebook.com/… */
+  .contact,
+  .contact-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* narrow tablets: the must-try dishes two a row (four leave no room for a cooking way on one line), the hours above
+   the map (side by side the day names break into three lines), the footer stacked */
+@media (max-width: 900px) {
+  .hero h1 {
+    font-size: 46px;
+  }
+  .sig {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .info {
+    grid-template-columns: 1fr;
+  }
+  /* the find page: the map above the facts (beside it the card is too narrow for a line of hours) */
+  .find {
+    grid-template-columns: 1fr;
+  }
+  .find .map.big {
+    min-height: 300px;
+  }
+  .foot {
+    grid-template-columns: 1fr;
+  }
+  .foot-links {
+    justify-content: flex-start;
+  }
+}
+
+/* phones */
+@media (max-width: 700px) {
+  .bar {
+    min-height: 64px;
+  }
+  .logo img {
+    width: 200px;
+  }
+  .search-panel {
+    position: fixed;
+    top: 64px;
+    bottom: 0;
+    max-height: none;
+    z-index: 20;
+    box-shadow: none;
+  }
   .hero {
     padding: 56px 0 40px;
     background-size: 720px 34px;
@@ -1207,11 +1273,13 @@ section.s {
     font-size: 26px;
   }
   .sig {
-    grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
   .dish {
     padding: 12px;
+  }
+  .chips li {
+    padding: 2px 8px;
   }
   .dish .plate {
     width: 88px;
@@ -1219,8 +1287,12 @@ section.s {
   .dish h3 {
     font-size: 16px;
   }
+  .contact,
+  .contact-3,
+  .contact-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .qr .wrap,
-  .info,
   .about,
   .find,
   .find.one,
@@ -1241,16 +1313,6 @@ section.s {
   }
   .sign-box {
     padding: 24px 16px;
-  }
-  .contact,
-  .contact-3 {
-    grid-template-columns: 1fr 1fr;
-  }
-  .foot {
-    grid-template-columns: 1fr;
-  }
-  .foot-links {
-    justify-content: flex-start;
   }
   .menu-l {
     grid-template-columns: 1fr;
@@ -1297,8 +1359,13 @@ section.s {
   .fab ul {
     bottom: 72px;
   }
-  .find .map.big {
-    min-height: 300px;
+}
+/* most phones: the four footer links do not fit on one row; two rows of two instead of three and a lone one */
+@media (max-width: 420px) {
+  .foot-links {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0 28px;
   }
 }
 @media (max-width: 380px) {
@@ -1317,6 +1384,9 @@ section.s {
   .page-h h1 {
     overflow-wrap: anywhere;
   }
+  .dish {
+    padding: 10px;
+  }
   .steps li {
     grid-template-columns: 44px 1fr;
     gap: 10px;
@@ -1324,11 +1394,6 @@ section.s {
   }
   .tent {
     padding: 16px;
-  }
-  .contact,
-  .contact-3,
-  .contact-2 {
-    grid-template-columns: 1fr;
   }
   .row {
     grid-template-columns: 48px 1fr;
@@ -1348,6 +1413,43 @@ section.s {
   }
   .row .price small {
     display: inline;
+  }
+}
+/* big screens: the whole page grows in steps, so it does not sit small in the middle of a wide monitor
+   (zoom on the blocks, not on body, so body's min-height: 100vh is never scaled) */
+@media (min-width: 1600px) {
+  :root {
+    --z: 1.12;
+  }
+  .site-header,
+  body > main,
+  .site-footer,
+  .fab {
+    zoom: var(--z);
+  }
+  /* 75vh is a share of the real window: taken back by the zoom so the panel never ends below the window */
+  .search-panel {
+    max-height: calc(75vh / var(--z));
+  }
+}
+@media (min-width: 1920px) {
+  :root {
+    --z: 1.25;
+  }
+}
+@media (min-width: 2400px) {
+  :root {
+    --z: 1.4;
+  }
+}
+@media (min-width: 3200px) {
+  :root {
+    --z: 1.75;
+  }
+}
+@media (min-width: 3600px) {
+  :root {
+    --z: 2;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -52,9 +52,9 @@ function mapBox(data, lang, cls = '') {
   return `<div class="map${cls ? ` ${cls}` : ''}">${art(lang, 'ban-do-ve.svg', 600, { alt: t.mapAlt, lazy: true })}<a class="lbl" href="${esc(mapsUrl(data.contact))}" rel="noopener" target="_blank">${t.mapsButton}</a></div>`;
 }
 
-/** The cream signboard (the logo with its dish line) and the generic cooking styles: what an empty page shows beside its calm line. */
+/** The signboard (the logo on its brown plate) and the generic cooking styles: what an empty page shows beside its calm line. */
 const signBoard = (data, lang) =>
-  `<div class="sign-box">${art(lang, 'logo-dong-mon.svg', 360, { alt: `${data.site.name}, ${data.kicker[lang]}` })}<ul class="ways-strip" aria-label="${S[lang].waysLabel}">${data.menu.ways
+  `<div class="sign-box">${art(lang, 'logo-tam-bien.svg', 420, { alt: S[lang].logoAlt })}<ul class="ways-strip" aria-label="${S[lang].waysLabel}">${data.menu.ways
     .slice(0, 5)
     .map((w) => `<li>${esc(w)}</li>`)
     .join('')}</ul></div>`;
@@ -65,10 +65,6 @@ const urlText = (url) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '
 const urlLink = (url) => `<a href="${esc(url)}" rel="noopener" target="_blank">${esc(urlText(url)).replaceAll('/', '/<wbr>')}</a>`;
 
 // ---- pages ----------------------------------------------------------------------------------------
-
-/** A drawing with one version for the day theme and one for the evening (the stylesheet shows the one that fits). */
-const dayNight = (lang, day, night, width, opts = {}) =>
-  art(lang, day, width, { ...opts, cls: `${opts.cls ? `${opts.cls} ` : ''}l-day` }) + art(lang, night, width, { ...opts, cls: `${opts.cls ? `${opts.cls} ` : ''}l-night` });
 
 /** The tagline with its first word ("Ốc") in the hero's highlight colour, as in the kit's hero. */
 const heroTitle = (s) => {
@@ -95,7 +91,7 @@ function home(data, lang) {
     ${k.hours ? hoursStatus(lang) : ''}
   </div>
   <div class="art">
-    ${dayNight(lang, 'oc-nen-cam.svg', 'oc-nen-toi.svg', 420, { cls: 'snail', alt: t.snailAlt })}
+    ${art(lang, 'vong-xoan.svg', 330, { cls: 'spiral', alt: t.spiralAlt })}
     <ul class="ways-strip" aria-label="${t.waysLabel}">${data.menu.ways.slice(0, 5).map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
   </div>
 </div></section>
@@ -125,7 +121,7 @@ ${hoursData(data)}`;
   </div>
   <figure class="tent-fig">
     <div class="tent" role="img" aria-label="${esc(t.tentAlt)}">
-      ${art(lang, 'logo-ngang-nen-toi.svg', 220, { lazy: true })}
+      ${art(lang, 'logo.svg', 236, { lazy: true })}
       <p class="tb">${t.tentTable}<b>07</b></p>
       <div class="q">${art(lang, 'qr-mau.svg', 170, { lazy: true })}</div>
       <p class="scan">${t.tentScan}</p>
@@ -206,7 +202,7 @@ function about(data, lang) {
   const values = k.ordering ? [t.values[0], t.valueOrder, t.values[1]] : t.values;
   return `<div class="wrap">
   <div class="about">
-    <div class="about-logo">${art(lang, 'oc-khung.svg', 300, { alt: t.snailAlt })}</div>
+    <div class="about-logo">${art(lang, 'bieu-tuong.svg', 300, { alt: t.spiralAlt })}</div>
     <div><h1>${t.aboutTitle}</h1><p>${t.aboutBody}</p>${story}</div>
   </div>
   <ul class="vals vals-${values.length}">${values.map(([a, h, p]) => `<li class="card">${art(lang, `dia-${a}.svg`, 72, { cls: 'plate', lazy: true })}<h2>${h}</h2><p>${p}</p></li>`).join('')}</ul>
@@ -285,7 +281,7 @@ export function notFound(data) {
   const vi = S.vi;
   const en = S.en;
   return `<div class="wrap nf">
-  ${dayNight('vi', 'oc.svg', 'oc-nen-toi.svg', 200)}
+  ${art('vi', 'bieu-tuong.svg', 160)}
   <h1>${vi.notFoundTitle}</h1>
   <p>${vi.notFoundBody}</p>
   <p class="en" lang="en">${en.notFoundTitle}. ${en.notFoundBody}</p>

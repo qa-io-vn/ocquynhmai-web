@@ -124,7 +124,7 @@ function header(data, page, lang) {
   const links = PAGES.map((p) => `<li><a href="${href(p.key, lang)}"${p.key === page.key ? ' aria-current="page"' : ''}>${t.nav[p.key]}</a></li>`).join('');
   return `<header class="site-header">
   <div class="wrap bar">
-    <a class="logo" href="${href('home', lang)}">${art(lang, 'logo-ngang.svg', 230, { alt: t.home, cls: 'l-day' })}${art(lang, 'logo-ngang-nen-toi.svg', 230, { alt: t.home, cls: 'l-night' })}</a>
+    <a class="logo" href="${href('home', lang)}">${art(lang, 'logo.svg', 230, { alt: t.home })}</a>
     ${search(data, lang)}
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-open="${t.openMenu}" data-close="${t.closeMenu}"><span class="sr-only">${t.openMenu}</span><span class="bars" aria-hidden="true"></span></button>
     <div class="nav-panel" id="site-nav">
@@ -149,7 +149,7 @@ function footer(data, page, lang) {
   ].filter(Boolean);
   return `<footer class="site-footer">
   <div class="wrap foot">
-    <div class="foot-brand">${art(lang, 'logo-ngang-nen-toi.svg', 280, { alt: data.site.name, lazy: true })}<p>${esc(data.tagline[lang])}</p></div>
+    <div class="foot-brand">${art(lang, 'logo.svg', 300, { alt: data.site.name, lazy: true })}<p>${esc(data.tagline[lang])}</p></div>
     <ul class="foot-links" aria-label="${t.footerNav}">${links}</ul>
     ${legal.length ? `<p class="legal">${legal.join(' · ')}</p>` : ''}
   </div>

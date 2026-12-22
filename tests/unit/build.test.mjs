@@ -3,6 +3,7 @@
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -365,10 +366,29 @@ describe('kit v2: Messenger link, the form flags, fonts, manifest and the contac
     assert.doesNotMatch(css, /url\((["']?)(https?:)?\/\//, 'no font or image from outside');
     for (const f of ['OFL-Baloo2.txt', 'OFL-BeVietnamPro.txt']) assert.match(readFileSync(path.join(root, 'licenses', f), 'utf8'), /SIL OPEN FONT LICENSE/i);
   });
+  test('the logo is the drawing the owner approved, to the last point, and no file of it has another colour', () => {
+    const r = build(clone());
+    const read = (f) => readFileSync(path.join(r.dist, 'assets', 'art', f), 'utf8');
+    // the owner asked that the logo not be changed: only a new decision of the owner may change this fingerprint
+    const paths = [...read('logo.svg').matchAll(/<path [^>]*>/g)].map((m) => m[0]).join('');
+    assert.equal(createHash('sha256').update(paths).digest('hex').slice(0, 24), 'dd5c65da577e73855e84ef8c');
+    const allowed = new Set(['#33201A', '#F26A1B', '#FFC93C', '#FFF8EF']);
+    for (const f of ['logo.svg', 'logo-tam-bien.svg', 'vong-xoan.svg', 'bieu-tuong.svg']) for (const [, c] of read(f).matchAll(/fill="(#[0-9A-Fa-f]{6})"/g)) assert.ok(allowed.has(c.toUpperCase()), `${f}: ${c}`);
+  });
+  test('no blue of the earlier design is left in the stylesheet or in a drawing', () => {
+    const r = build(clone());
+    const files = ['assets/main.css', ...readdirSync(path.join(r.dist, 'assets', 'art')).map((f) => `assets/art/${f}`)];
+    for (const f of files) {
+      for (const [h] of readFileSync(path.join(r.dist, f), 'utf8').matchAll(/#[0-9a-fA-F]{6}\b/g)) {
+        const [red, , blue] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+        assert.ok(blue <= red + 8 || /^#(1D6B3C|74D196|0F3020|E2F3E7|3E9B57|6CC07E)$/i.test(h), `${f}: ${h}`);
+      }
+    }
+  });
   test('site.webmanifest: relative icons that exist, the brand colours', () => {
     const r = build(clone());
     const m = JSON.parse(readFileSync(path.join(r.dist, 'site.webmanifest'), 'utf8'));
-    assert.equal(m.theme_color, '#0E2C52');
+    assert.equal(m.theme_color, '#33201A');
     assert.equal(m.background_color, '#FFF8EF');
     for (const i of m.icons) {
       assert.doesNotMatch(i.src, /^(https?:)?\/\/|^\//);

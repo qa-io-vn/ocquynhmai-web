@@ -60,11 +60,11 @@ test.describe('404 page', () => {
     expect(res.status()).toBe(404);
     await expect(page.locator('h1')).toHaveText('Không có trang này');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-    // the snail of the logo: the day drawing shows, the evening one waits for the evening theme
-    await expect(page.locator('main img.l-day')).toBeVisible();
-    await expect(page.locator('main img.l-day')).toHaveAttribute('src', 'assets/art/oc.svg');
-    await expect(page.locator('main img.l-night')).toBeHidden();
-    expect(await page.locator('main img.l-day').evaluate((e) => e.complete && e.naturalWidth > 0)).toBe(true);
+    // the spiral on its own brown tile
+    await expect(page.locator('main img')).toHaveCount(1);
+    await expect(page.locator('main img')).toBeVisible();
+    await expect(page.locator('main img')).toHaveAttribute('src', 'assets/art/bieu-tuong.svg');
+    expect(await page.locator('main img').evaluate((e) => e.complete && e.naturalWidth > 0)).toBe(true);
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 248, 239)');
     expect(only404Document(problems)).toEqual([]);
     await page.getByRole('link', { name: 'Xem thực đơn' }).click();

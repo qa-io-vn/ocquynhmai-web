@@ -1,6 +1,8 @@
 # Website Ốc Quỳnh Mai
 
-Website tĩnh của quán **Ốc Quỳnh Mai**, làm theo bộ nhận diện v2 **“Đèn Biển”** (cam – xanh dương kèm chút vàng) trong `FNB/brands/ocquynhmai/design/kit-v2` (`README.md`, `brand-guide.png`, `theme.json`, `logo/`, `fonts/`, `prototype/`, `flows.md`, `copy-vi.md`). Logo là bản chủ quán chọn ngày 22/12/2026, **“Q là con ốc”**, trong `FNB/brands/ocquynhmai/design/identity`: tên quán viết một hàng, chữ Q của “Quỳnh” là một con ốc. Con ốc đó cũng là hình ở băng đầu trang chủ, trang Về quán, trang 404, biểu tượng trang và ảnh chia sẻ.
+Website tĩnh của quán **Ốc Quỳnh Mai**, làm theo concept **“Nở về đêm”** xây quanh logo chủ quán chọn ngày 22/12/2026, trong `FNB/brands/ocquynhmai/design/identity` (`guide/`, `logo/`, `theme.json`, `logo-xoan/concept/`). Đĩa món, phông, luồng màn hình và câu chữ vẫn lấy từ `design/kit-v2`.
+
+**Quy tắc logo: không sửa.** Logo (vòng xoắn cam, đốm đèn vàng, tên quán, câu “Ốc ngon nở về đêm”) chỉ có một bản, một bộ màu, và luôn nằm trên Nâu Đêm `#33201A`: đầu trang, băng đầu trang chủ và chân trang màu nâu cả ngày lẫn tối; trên trang sáng thì logo nằm trong tấm biển nâu. Bài kiểm tra đơn vị giữ dấu vân tay của nét vẽ, bài kiểm tra đầu cuối kiểm nền dưới logo ở mọi trang.
 
 **Tình trạng:** địa chỉ dự kiến là `https://qa-io-vn.github.io/ocquynhmai-web/` (GitHub Pages miễn phí; `site.baseUrl` / `site.basePath` trong `data/site.json`), cho tới khi quán có tên miền `.vn` riêng.
 
@@ -8,10 +10,10 @@ Bốn trang, mỗi trang có bản tiếng Việt và tiếng Anh, cộng trang 
 
 | Tiếng Việt | English | Nội dung |
 |---|---|---|
-| `index.html` | `en/index.html` | Băng đầu trang dưới dây đèn (con ốc của logo trên nền họa tiết vỏ ốc mờ, các cách làm; Cam Lửa ban ngày, Xanh Khơi buổi tối), món phải thử, ghé quán (giờ, địa chỉ, bản đồ, liên hệ: chỉ khi đã có) |
+| `index.html` | `en/index.html` | Băng đầu trang dưới dây đèn (vòng xoắn của logo trên Nâu Đêm và họa tiết mờ, các cách làm; phần dưới nền kem ban ngày, Nâu Thẫm buổi tối), món phải thử, ghé quán (giờ, địa chỉ, bản đồ, liên hệ: chỉ khi đã có) |
 | `thuc-don.html` | `en/menu.html` | Nhóm món, cách làm (chấm Vàng Đèn là cách hay gọi nhất), giá, dòng ghi chú giá |
-| `ve-quan.html` | `en/about.html` | Con ốc của logo trên ô Xanh Khơi, giới thiệu quán, câu chuyện (khi có), các điểm của quán |
-| `tim-quan.html` | `en/find-us.html` | Trang **Cửa hàng** / *Our shop*: địa chỉ, giờ mở cửa, điện thoại, gửi xe, nút chỉ đường và gọi quán (khi có); khi chưa có bản đồ thì biển hiệu (logo kèm dòng món) đứng cạnh thẻ giờ mở cửa, từ 900 px trở xuống thì nằm dưới thẻ |
+| `ve-quan.html` | `en/about.html` | Vòng xoắn của logo trên ô Nâu Đêm, giới thiệu quán, câu chuyện (khi có), các điểm của quán |
+| `tim-quan.html` | `en/find-us.html` | Trang **Cửa hàng** / *Our shop*: địa chỉ, giờ mở cửa, điện thoại, gửi xe, nút chỉ đường và gọi quán (khi có); khi chưa có bản đồ thì biển hiệu (logo trong tấm biển nâu) đứng cạnh thẻ giờ mở cửa, từ 900 px trở xuống thì nằm dưới thẻ |
 | `404.html` | | Hai thứ tiếng; chạy đúng ở mọi độ sâu (`<base href="site.basePath">`) |
 
 Trên mọi trang: **tìm món** ở đầu trang (nút kính lúp; gõ không dấu vẫn tìm được, tìm ngay trong trang, không gửi gì đi; toàn màn hình trên điện thoại; chỉ có khi thực đơn đã xác nhận) và **nút liên hệ nổi** (gọi, Zalo, Messenger, chỉ đường: chỉ những kênh đã có trong `data/site.json`; chưa kênh nào thì không có nút).
@@ -79,7 +81,7 @@ Những câu dưới đây có trong bộ thiết kế nhưng **không** có tr�
 - `site.webmanifest` (CSP `manifest-src 'self'`) với biểu tượng app khách 192 và 512 px.
 - Liên kết tương đối ở mọi nơi nên chạy được dưới đường dẫn con (riêng `404.html` có `<base>`).
 - Từ điện thoại 360 px đến máy tính 1440 px, WCAG 2.2 AA ở cả hai giao diện, dùng được bằng bàn phím, có liên kết “Bỏ qua”, vùng bấm tối thiểu 44 px, tôn trọng `prefers-reduced-motion`. Tắt JavaScript vẫn xem được hết.
-- **Giao diện buổi tối:** từ `site.darkFrom` (17:30) đến `site.darkTo` (05:00) giờ Việt Nam (dù khách ở múi giờ nào), trang chuyển sang nền Xanh Đêm của bộ thiết kế, màu nhấn Cam Chín, logo bản nền tối. Đây chỉ là giao diện, không nói gì về giờ mở cửa.
+- **Giao diện buổi tối:** từ `site.darkFrom` (17:30) đến `site.darkTo` (05:00) giờ Việt Nam (dù khách ở múi giờ nào), trang chuyển sang nền Nâu Thẫm của bộ thiết kế, màu nhấn Cam Chín, logo bản nền tối. Đây chỉ là giao diện, không nói gì về giờ mở cửa.
 - Dữ liệu schema.org `Restaurant` chỉ nói những gì `data/site.json` có: địa chỉ, điện thoại, bản đồ, giờ mở cửa chỉ xuất hiện khi đã điền.
 
 ## Lệnh
@@ -113,10 +115,10 @@ Cài trình duyệt một lần: `pnpm exec playwright install chromium`.
 
 ## Hình vẽ
 
-`src/art/` chứa hình của bộ thiết kế v2 dưới dạng SVG (logo một hàng cho nền sáng và nền tối, logo kèm dòng món, biểu tượng, con ốc cho nền sáng, nền tối và nền cam, con ốc trên ô Xanh Khơi, họa tiết vỏ ốc cho băng đầu trang, nét sóng dưới tiêu đề, các đĩa món, dây đèn của băng đầu trang chủ, bản đồ vẽ, mã QR minh họa không quét được). `src/fonts/` chứa phông, `src/static/` chứa favicon, biểu tượng app và `og.png`.
+`src/art/` chứa hình dưới dạng SVG (logo, logo trong tấm biển nâu, vòng xoắn rời, biểu tượng, họa tiết cho băng đầu trang, nét sóng dưới tiêu đề, các đĩa món, dây đèn của băng đầu trang chủ, bản đồ vẽ, mã QR minh họa không quét được). `src/fonts/` chứa phông, `src/static/` chứa favicon, biểu tượng app và `og.png`.
 
-- `node scripts/import-kit.mjs [thư mục design]` vẽ lại logo, con ốc, họa tiết và biểu tượng từ `design/identity` (`tools/logos.mjs`, `tools/ocq.mjs`, `logo/png/`), và chép các đĩa món, phông, giấy phép phông từ `design/kit-v2` (`_src/lib.mjs`, `fonts/`) (chỉ khi bộ thiết kế đổi, rồi commit).
-- `node scripts/make-og.mjs` vẽ ảnh chia sẻ 1200×630 (con ốc, logo, khẩu hiệu, dòng món: không nói gì các trang chưa nói).
+- `node scripts/import-kit.mjs [thư mục design]` chép logo và biểu tượng (`design/identity/logo/`), bảng màu (`design/identity/theme.json` → `data/theme.json`), vẽ họa tiết từ cùng vòng xoắn (`identity/tools/xoan.mjs`), và chép đĩa món, phông, giấy phép phông từ `design/kit-v2` (nét viền xanh cũ đổi sang nâu). Chỉ chạy khi bộ thiết kế đổi, rồi commit.
+- `node scripts/make-og.mjs` vẽ ảnh chia sẻ 1200×630 (logo, dòng món, vòng xoắn lớn mờ: không nói gì các trang chưa nói).
 
 Bản đồ là hình vẽ, ghi rõ là minh họa, và chỉ hiện khi đã có địa chỉ hoặc đường dẫn Google Maps. Mã QR thật của từng bàn do nền tảng gọi món tạo; website **không có nút đặt món**.
 

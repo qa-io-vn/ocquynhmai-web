@@ -47,7 +47,7 @@ test.describe('table-QR ordering is not live yet', () => {
   }
 });
 
-test.describe('the kit v2: Đèn Biển', () => {
+test.describe('the concept Nở về đêm', () => {
   test('the theme tokens are exactly the kit theme.json (day and evening)', async ({ page }) => {
     await page.goto('index.html');
     const read = (keys) => page.evaluate((keys) => Object.fromEntries(keys.map((k) => [k, getComputedStyle(document.documentElement).getPropertyValue(`--${k.replace(/_/g, '-')}`).trim()])), keys);
@@ -56,36 +56,32 @@ test.describe('the kit v2: Đèn Biển', () => {
     expect(await read(Object.keys(THEME.dark))).toEqual(THEME.dark);
   });
 
-  test('the hero by day: Cam Lửa ground under the lamps, the snail of the logo (Xanh Khơi shell, Kem Muối body), Xanh Khơi heading with "Ốc" in white', async ({ page }) => {
+  test('the hero is Nâu Đêm by day and in the evening: the lamps, the spiral of the logo, a cream heading with "Ốc" in Cam Lửa, a yellow kicker', async ({ page }) => {
     await page.goto('index.html');
     const hero = page.locator('.hero');
-    expect(await hero.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(242, 106, 27)');
-    expect(await hero.evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('assets/art/day-den.svg');
-    expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(14, 44, 82)');
-    expect(await page.locator('.hero h1 em').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 255, 255)');
-    expect(await page.locator('.hero .kick').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(14, 44, 82)');
-    await expect(page.locator('.hero img.snail.l-day')).toHaveAttribute('src', 'assets/art/oc-nen-cam.svg');
-    await expect(page.locator('.hero img.snail.l-night')).toHaveAttribute('src', 'assets/art/oc-nen-toi.svg');
-    await expect(page.locator('.hero img.snail.l-day')).toBeVisible();
-    await expect(page.locator('.hero img.snail.l-night')).toBeHidden();
-    await expect(page.locator('.hero img.snail.l-day')).toHaveAccessibleName('Con ốc của Ốc Quỳnh Mai');
-    // the faint shell pattern lies under the words and never takes a tap
-    expect(await hero.evaluate((e) => getComputedStyle(e, '::before').backgroundImage)).toContain('assets/art/hoa-tiet-cam.svg');
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((t) => (t === 'dark' ? document.documentElement.setAttribute('data-theme', 'dark') : document.documentElement.removeAttribute('data-theme')), theme);
+      expect(await hero.evaluate((e) => getComputedStyle(e).backgroundColor), theme).toBe('rgb(51, 32, 26)');
+      expect(await hero.evaluate((e) => getComputedStyle(e).backgroundImage), theme).toContain('assets/art/day-den.svg');
+      expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color), theme).toBe('rgb(255, 248, 239)');
+      expect(await page.locator('.hero h1 em').evaluate((e) => getComputedStyle(e).color), theme).toBe('rgb(242, 106, 27)');
+      expect(await page.locator('.hero .kick').evaluate((e) => getComputedStyle(e).color), theme).toBe('rgb(255, 201, 60)');
+      await expect(page.locator('.hero img.spiral')).toBeVisible();
+    }
+    await expect(page.locator('.hero img.spiral')).toHaveAttribute('src', 'assets/art/vong-xoan.svg');
+    await expect(page.locator('.hero img.spiral')).toHaveAccessibleName('Vòng xoắn của Ốc Quỳnh Mai');
+    // the faint pattern lies under the words and never takes a tap
+    expect(await hero.evaluate((e) => getComputedStyle(e, '::before').backgroundImage)).toContain('assets/art/hoa-tiet.svg');
     expect(await hero.evaluate((e) => getComputedStyle(e, '::before').pointerEvents)).toBe('none');
     await expect(page.locator('.hero h1')).toHaveText('Ốc, sò, nghêu, cua ghẹ – nấu theo cách bạn chọn.');
   });
 
-  test('the hero after 17:30: the sea at night (Xanh Khơi), Kem Muối heading with "Ốc" in Cam Chín, Vàng Đèn kicker', async ({ page }) => {
+  test('the page under the hero is cream by day and Nâu Thẫm in the evening', async ({ page }) => {
     await page.goto('index.html');
+    const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(await ground()).toBe('rgb(255, 248, 239)');
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-    expect(await page.locator('.hero').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(14, 44, 82)');
-    expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 248, 239)');
-    expect(await page.locator('.hero h1 em').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 154, 82)');
-    expect(await page.locator('.hero .kick').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 201, 60)');
-    // the snail for dark grounds (Kem Muối shell, Cam Lửa body) takes the place of the day one
-    await expect(page.locator('.hero img.snail.l-night')).toBeVisible();
-    await expect(page.locator('.hero img.snail.l-day')).toBeHidden();
-    expect(await page.locator('.hero').evaluate((e) => getComputedStyle(e, '::before').backgroundImage)).toContain('assets/art/hoa-tiet-dem.svg');
+    expect(await ground()).toBe('rgb(36, 21, 15)');
   });
 
   test('no drawing of the old direction (Biển Sơn Tay) or of the earlier logo is left on any page', async ({ page }) => {
@@ -93,21 +89,49 @@ test.describe('the kit v2: Đèn Biển', () => {
       await page.goto(p.file);
       await expect(page.locator('img[src*="neon"], img[src*="bien-hieu"], img[src*="chalk"]'), p.file).toHaveCount(0);
       await expect(page.locator('img[src*="dau-hieu"], img[src*="logo-dung"], img[src*="logo-chan-trang"]'), p.file).toHaveCount(0);
+      await expect(page.locator('img[src*="logo-ngang"], img[src*="logo-dong-mon"], img[src$="/oc.svg"], img[src*="/oc-"]'), p.file).toHaveCount(0);
     }
   });
 
-  test('the logo is the drawn lockup (an image with the name), never typed text; the night version after 17:30', async ({ page }) => {
+  test('the logo is the drawn one (an image with the name), never typed text, the same by day and in the evening', async ({ page }) => {
     await page.goto('en/about.html');
-    const day = page.locator('header .logo img.l-day');
-    const night = page.locator('header .logo img.l-night');
-    await expect(day).toHaveAttribute('src', '../assets/art/logo-ngang.svg');
-    await expect(night).toHaveAttribute('src', '../assets/art/logo-ngang-nen-toi.svg');
-    await expect(day).toBeVisible();
-    await expect(night).toBeHidden();
+    const logo = page.locator('header .logo img');
+    await expect(logo).toHaveCount(1);
+    await expect(logo).toHaveAttribute('src', '../assets/art/logo.svg');
+    await expect(logo).toBeVisible();
     await expect(page.locator('header .logo')).toHaveAccessibleName('Home, Ốc Quỳnh Mai');
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-    await expect(day).toBeHidden();
-    await expect(night).toBeVisible();
+    await expect(logo).toBeVisible();
+  });
+
+  test('the logo always lies on Nâu Đêm, in its own proportions, with no filter over it (every page, both themes)', async ({ page }) => {
+    for (const p of [...PAGES, { file: '404.html' }]) {
+      await page.goto(p.file);
+      for (const dark of [false, true]) {
+        await page.evaluate((d) => document.documentElement.toggleAttribute('data-theme', d) && document.documentElement.setAttribute('data-theme', 'dark'), dark);
+        const seen = await page.evaluate(async () => {
+          const out = [];
+          for (const i of document.querySelectorAll('img[src$="/logo.svg"], img[src$="/vong-xoan.svg"], img[src$="/logo-tam-bien.svg"], img[src$="/bieu-tuong.svg"]')) {
+            i.loading = 'eager';
+            await i.decode();
+            const r = i.getBoundingClientRect();
+            // the two files that bring their own brown ground may lie on anything
+            const own = /logo-tam-bien|bieu-tuong/.test(i.src);
+            let e = i;
+            while (e && getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)') e = e.parentElement;
+            const s = getComputedStyle(i);
+            out.push({ src: i.getAttribute('src'), ground: own ? 'own' : e ? getComputedStyle(e).backgroundColor : 'none', stretch: Math.abs(r.width / r.height / (i.naturalWidth / i.naturalHeight) - 1), plain: s.filter === 'none' && s.opacity === '1' && s.transform === 'none' });
+          }
+          return out;
+        });
+        expect(seen.length, p.file).toBeGreaterThanOrEqual(2);
+        for (const v of seen) {
+          expect(['own', 'rgb(51, 32, 26)'], `${p.file} ${v.src} dark=${dark}`).toContain(v.ground);
+          expect(v.stretch, `${p.file} ${v.src}`).toBeLessThan(0.03);
+          expect(v.plain, `${p.file} ${v.src}`).toBe(true);
+        }
+      }
+    }
   });
 
   test('prices use the single accent colour (Cam Cháy) and the favourite dot is Vàng Đèn', async ({ page }) => {

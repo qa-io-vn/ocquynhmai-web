@@ -67,7 +67,7 @@ describe('check-links', () => {
     assert.match(r.out, /orphan file never referenced: assets\/art\/thua\.svg/);
   });
   test('an image without alt', () => {
-    const r = spoiled((d) => edit(d, 've-quan.html', ' alt="Con ốc', ' data-alt="Con ốc'));
+    const r = spoiled((d) => edit(d, 've-quan.html', ' alt="Vòng xoắn', ' data-alt="Vòng xoắn'));
     assert.equal(r.ok, false);
     assert.match(r.out, /without alt/);
   });

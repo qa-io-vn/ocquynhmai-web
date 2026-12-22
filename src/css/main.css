@@ -1,7 +1,8 @@
-/* Ốc Quỳnh Mai: one stylesheet, after the design kit v2 "Đèn Biển" (orange and blue with a little yellow).
+/* Ốc Quỳnh Mai: one stylesheet, after the concept "Nở về đêm" built around the logo (dark brown, orange, a little yellow).
    The colour custom properties (--surface, --ink, --accent …) come first in the built file, from data/theme.json.
-   Brand constants that never change with the theme: Xanh Khơi #0E2C52, Xanh Đêm #0A1A30, Kem Muối #FFF8EF,
-   Vàng Đèn #FFC93C (only lamps, badges and the "most ordered" dot), Cam Lửa #F26A1B (the day hero band and shapes; text on it is Xanh Khơi, never small orange text).
+   Brand constants that never change with the theme: Nâu Đêm #33201A (the ground of the logo: header, hero and footer have
+   it at every hour, the logo is never recoloured), Nâu Thẫm #24150F, Kem Muối #FFF8EF, Vàng Đèn #FFC93C (only lamps,
+   badges and the "most ordered" dot), Cam Lửa #F26A1B (shapes and large words on brown, never small text on cream).
    One accent on screen: Cam Cháy by day, Cam Chín after 17:30, for prices and the order actions.
    Fonts: Baloo 2 (headings) and Be Vietnam Pro (text), SIL OFL 1.1, self-hosted (font-src 'self'). */
 
@@ -24,20 +25,13 @@
   padding: 0;
 }
 :root {
-  --khoi: #0e2c52;
-  --dem: #0a1a30;
+  --nau: #33201a;
+  --nau-tham: #24150f;
   --kem: #fff8ef;
   --vang: #ffc93c;
   --cam-lua: #f26a1b;
   --cam-chin: #ff9a52;
-  --suong: #e7eff9;
-  /* the hero band: Cam Lửa by day with Xanh Khơi text; the sea at night (Xanh Khơi) after 17:30 */
-  --hero-em: #ffffff;
-  --hero-kick: var(--khoi);
-  --hero-lead: var(--khoi);
-  --hero-chip: rgba(14, 44, 82, 0.55);
-  --hero-open-bg: rgba(255, 248, 239, 0.4);
-  --hero-open-line: rgba(14, 44, 82, 0.35);
+  --suong: #fde8da;
   --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --display: "Baloo 2", "Be Vietnam Pro", system-ui, sans-serif;
   /* how much the page is enlarged on a big screen (see "big screens" at the end) */
@@ -46,12 +40,6 @@
 }
 [data-theme="dark"] {
   color-scheme: dark;
-  --hero-em: var(--cam-chin);
-  --hero-kick: var(--vang);
-  --hero-lead: #dbe5f2;
-  --hero-chip: rgba(255, 248, 239, 0.45);
-  --hero-open-bg: rgba(255, 201, 60, 0.12);
-  --hero-open-line: rgba(255, 201, 60, 0.45);
 }
 @media (prefers-reduced-motion: no-preference) {
   html {
@@ -156,17 +144,20 @@ main:focus {
 }
 .btn.light {
   background: var(--kem);
-  color: var(--khoi);
+  color: var(--nau);
 }
 .btn:hover {
   filter: brightness(1.08);
 }
 
 /* header */
+/* Nâu Đêm at every hour, because the logo lies on it; the build gives it the dark set of colours by day too */
 .site-header {
   position: relative;
   z-index: 5;
-  background: var(--surface);
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--nau);
   border-bottom: 2px solid var(--line);
 }
 .bar {
@@ -182,13 +173,6 @@ main:focus {
 }
 .logo img {
   width: 230px;
-}
-.l-night,
-[data-theme="dark"] .l-day {
-  display: none;
-}
-[data-theme="dark"] .l-night {
-  display: block;
 }
 .nav-panel {
   display: flex;
@@ -399,7 +383,7 @@ main:focus {
   background: var(--tone-2-soft);
 }
 
-/* hero: Cam Lửa by day, the sea at night (Xanh Khơi) after 17:30, under a string of lamps; the snail of the logo on the right */
+/* hero: Nâu Đêm at every hour, under a string of lamps, with the spiral of the logo on the right */
 .hero {
   position: relative;
   background-color: var(--hero);
@@ -410,18 +394,15 @@ main:focus {
   color: var(--hero-ink);
   padding: 84px 0 76px;
 }
-/* the guide's repeat pattern (shells, waves, lamp dots), faint, and fading out towards the words so they stay easy to read */
+/* the concept's repeat pattern (spirals, waves, lamp dots), faint, and fading out towards the words so they stay easy to read */
 .hero::before {
   content: "";
   position: absolute;
   inset: 60px 0 0;
-  background: url("art/hoa-tiet-cam.svg") 0 0 / 132px 120px;
+  background: url("art/hoa-tiet.svg") 0 0 / 132px 120px;
   -webkit-mask-image: linear-gradient(100deg, transparent 40%, #000 72%);
   mask-image: linear-gradient(100deg, transparent 40%, #000 72%);
   pointer-events: none;
-}
-[data-theme="dark"] .hero::before {
-  background-image: url("art/hoa-tiet-dem.svg");
 }
 .hero .wrap {
   position: relative;
@@ -438,7 +419,7 @@ main:focus {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   font-weight: 800;
-  color: var(--hero-kick);
+  color: var(--vang);
 }
 .hero h1 {
   font-size: 54px;
@@ -451,11 +432,11 @@ main:focus {
 }
 .hero h1 em {
   font-style: normal;
-  color: var(--hero-em);
+  color: var(--cam-lua);
 }
 .hero .lead {
   font-size: 18px;
-  color: var(--hero-lead);
+  color: #eadcd0;
   max-width: 560px;
 }
 .cta {
@@ -475,8 +456,8 @@ p.open {
   align-items: center;
   margin-top: 22px;
   font-size: 15px;
-  background: var(--hero-open-bg);
-  border: 1px solid var(--hero-open-line);
+  background: rgba(255, 201, 60, 0.12);
+  border: 1px solid rgba(255, 201, 60, 0.45);
   padding: 6px 14px;
   border-radius: 999px;
 }
@@ -502,8 +483,8 @@ p.open.is-closed .dot {
   align-items: center;
   gap: 6px;
 }
-.art .snail {
-  width: 420px;
+.art .spiral {
+  width: 330px;
   max-width: 100%;
   height: auto;
 }
@@ -515,7 +496,9 @@ p.open.is-closed .dot {
   margin-top: 16px;
 }
 .ways-strip li {
-  border: 1.5px solid var(--hero-chip);
+  border: 1.5px solid rgba(255, 248, 239, 0.45);
+  /* the pattern behind the band does not run through the words */
+  background: var(--nau);
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 14px;
@@ -604,7 +587,7 @@ section.s {
   height: 6px;
   border-radius: 50%;
   background: var(--vang);
-  box-shadow: 0 0 0 1.5px var(--khoi);
+  box-shadow: 0 0 0 1.5px var(--nau);
   margin-right: 5px;
   vertical-align: 1px;
 }
@@ -687,7 +670,7 @@ section.s {
   gap: 18px;
 }
 .tent {
-  background: var(--dem);
+  background: var(--nau);
   color: var(--kem);
   border-radius: 20px;
   padding: 22px;
@@ -793,8 +776,8 @@ section.s {
   right: 16px;
   width: fit-content;
   background: #fff;
-  color: var(--khoi);
-  border: 2px solid #5b6f8a;
+  color: var(--nau);
+  border: 2px solid var(--nau);
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 14px;
@@ -838,13 +821,10 @@ section.s {
 
 /* footer */
 .site-footer {
-  background: var(--khoi);
+  background: var(--nau);
   color: var(--kem);
   padding: 40px 0;
   border-top: 6px solid var(--cam-lua);
-}
-[data-theme="dark"] .site-footer {
-  background: #06111f;
 }
 .foot {
   display: grid;
@@ -853,11 +833,12 @@ section.s {
   align-items: center;
 }
 .foot-brand img {
-  width: 280px;
+  width: 300px;
 }
 .foot-brand p {
-  margin-top: 6px;
-  color: #c9d6e8;
+  margin-top: 14px;
+  text-wrap: balance;
+  color: #e3d3c6;
   font-size: 15px;
 }
 .foot-links {
@@ -874,7 +855,7 @@ section.s {
 .legal {
   grid-column: 1 / -1;
   font-size: 14px;
-  color: #c9d6e8;
+  color: #e3d3c6;
   border-top: 1px solid rgba(255, 248, 239, 0.18);
   padding-top: 16px;
 }
@@ -1108,10 +1089,8 @@ a[href^="tel:"] {
   color: var(--accent);
 }
 .sign-box {
-  background: var(--kem);
-  color: var(--khoi);
-  border: 3px solid var(--khoi);
-  box-shadow: 10px 10px 0 var(--cam-lua);
+  background: var(--surface-sunken);
+  color: var(--ink);
   border-radius: 20px;
   padding: 36px 28px;
   display: flex;
@@ -1124,7 +1103,8 @@ a[href^="tel:"] {
   margin-top: 4px;
 }
 .sign-box .ways-strip li {
-  border-color: rgba(14, 44, 82, 0.45);
+  background: transparent;
+  border-color: var(--line-strong);
 }
 .sign-box img {
   width: 100%;
@@ -1143,6 +1123,8 @@ a[href^="tel:"] {
   width: 200px;
 }
 .nf h1 {
+  line-height: 1.15;
+  text-wrap: balance;
   font-size: 40px;
   font-weight: 800;
 }
@@ -1286,8 +1268,8 @@ a[href^="tel:"] {
   .hero .art {
     order: -1;
   }
-  .art .snail {
-    width: 232px;
+  .art .spiral {
+    width: 190px;
   }
   .hero::before {
     inset: 38px 0 0;

@@ -88,9 +88,10 @@ function validate(d) {
 }
 validate(data);
 
-// the colours: data/theme.json is the kit's theme (light and dark); the build turns it into CSS custom properties
+// the colours: data/theme.json is the kit's theme (light and dark); the build turns it into CSS custom properties.
+// The header is Nâu Đêm at every hour, because the logo lies on it: it takes the dark set by day too.
 const vars = (o) => Object.entries(o).map(([k, v]) => `--${k.replace(/_/g, '-')}:${v}`).join(';');
-const themeCss = `/* from data/theme.json (the design kit's theme) */\n:root{${vars(theme.light)}}\n[data-theme=dark]{${vars(theme.dark)}}\n`;
+const themeCss = `/* from data/theme.json (the design kit's theme) */\n:root{${vars(theme.light)}}\n[data-theme=dark],.site-header{${vars(theme.dark)}}\n`;
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(path.join(dist, 'assets', 'art'), { recursive: true });

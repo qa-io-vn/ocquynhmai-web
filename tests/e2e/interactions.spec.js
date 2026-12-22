@@ -313,7 +313,7 @@ test.describe('web app manifest', () => {
     expect(res.headers()['content-type']).toContain('application/manifest+json');
     const m = await res.json();
     expect(m.name).toBe('Ốc Quỳnh Mai');
-    expect(m.theme_color).toBe('#0E2C52');
+    expect(m.theme_color).toBe('#33201A');
     expect(m.background_color).toBe('#FFF8EF');
     for (const i of m.icons) {
       expect(i.src).not.toMatch(/^(https?:)?\/\//);

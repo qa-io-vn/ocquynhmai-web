@@ -24,8 +24,8 @@ function price(lang, it, { per = false } = {}) {
   const t = S[lang];
   const p = formatPrice(it.price);
   if (!p) return '';
-  const unit = it.unit === 'kg' ? t.perKg : t.perPlate;
-  return `<p class="price">${p}${it.unit === 'kg' || per ? ` <small>${unit}</small>` : ''}</p>`;
+  const unit = it.unit === 'kg' ? t.perKg : it.unit === 'ly' ? t.perGlass : t.perPlate;
+  return `<p class="price">${p}${it.unit || per ? ` <small>${unit}</small>` : ''}</p>`;
 }
 
 /** The menu's one-line note ("Giá tham khảo…"), or nothing. */
@@ -52,9 +52,9 @@ function mapBox(data, lang, cls = '') {
   return `<div class="map${cls ? ` ${cls}` : ''}">${art(lang, 'ban-do-ve.svg', 600, { alt: t.mapAlt, lazy: true })}<a class="lbl" href="${esc(mapsUrl(data.contact))}" rel="noopener" target="_blank">${t.mapsButton}</a></div>`;
 }
 
-/** The cream signboard (stacked logo) with the generic cooking styles: what an empty page shows beside its calm line. */
+/** The cream signboard (the logo with its dish line) and the generic cooking styles: what an empty page shows beside its calm line. */
 const signBoard = (data, lang) =>
-  `<div class="sign-box">${art(lang, 'logo-dung.svg', 300, { alt: `${data.site.name}, ${data.kicker[lang]}` })}<ul class="ways-strip" aria-label="${S[lang].waysLabel}">${data.menu.ways
+  `<div class="sign-box">${art(lang, 'logo-dong-mon.svg', 360, { alt: `${data.site.name}, ${data.kicker[lang]}` })}<ul class="ways-strip" aria-label="${S[lang].waysLabel}">${data.menu.ways
     .slice(0, 5)
     .map((w) => `<li>${esc(w)}</li>`)
     .join('')}</ul></div>`;
@@ -66,7 +66,11 @@ const urlLink = (url) => `<a href="${esc(url)}" rel="noopener" target="_blank">$
 
 // ---- pages ----------------------------------------------------------------------------------------
 
-/** The tagline with its first word ("Ốc") in the shell's orange, as in the kit's hero. */
+/** A drawing with one version for the day theme and one for the evening (the stylesheet shows the one that fits). */
+const dayNight = (lang, day, night, width, opts = {}) =>
+  art(lang, day, width, { ...opts, cls: `${opts.cls ? `${opts.cls} ` : ''}l-day` }) + art(lang, night, width, { ...opts, cls: `${opts.cls ? `${opts.cls} ` : ''}l-night` });
+
+/** The tagline with its first word ("Ốc") in the hero's highlight colour, as in the kit's hero. */
 const heroTitle = (s) => {
   const m = /^(\S+?)([,\s].*)$/u.exec(s);
   return m && m[1] === 'Ốc' ? `<em>${esc(m[1])}</em>${esc(m[2])}` : esc(s);
@@ -91,7 +95,7 @@ function home(data, lang) {
     ${k.hours ? hoursStatus(lang) : ''}
   </div>
   <div class="art">
-    ${art(lang, 'dau-hieu-nen-toi.svg', 320, { cls: 'mark', alt: `${data.site.name}, ${data.kicker[lang]}` })}
+    ${dayNight(lang, 'oc-nen-cam.svg', 'oc-nen-toi.svg', 420, { cls: 'snail', alt: t.snailAlt })}
     <ul class="ways-strip" aria-label="${t.waysLabel}">${data.menu.ways.slice(0, 5).map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
   </div>
 </div></section>
@@ -202,7 +206,7 @@ function about(data, lang) {
   const values = k.ordering ? [t.values[0], t.valueOrder, t.values[1]] : t.values;
   return `<div class="wrap">
   <div class="about">
-    <div class="about-logo">${art(lang, 'logo-dung.svg', 300, { alt: t.logoAlt })}</div>
+    <div class="about-logo">${art(lang, 'oc-khung.svg', 300, { alt: t.snailAlt })}</div>
     <div><h1>${t.aboutTitle}</h1><p>${t.aboutBody}</p>${story}</div>
   </div>
   <ul class="vals vals-${values.length}">${values.map(([a, h, p]) => `<li class="card">${art(lang, `dia-${a}.svg`, 72, { cls: 'plate', lazy: true })}<h2>${h}</h2><p>${p}</p></li>`).join('')}</ul>
@@ -227,17 +231,18 @@ function find(data, lang) {
   if (!rows.length && !buttons.length) {
     return `<div class="wrap">
   <div class="page-h"><h1>${t.findTitle}</h1></div>
-  <div class="soon-box"><div class="soon">${art(lang, 'dau-hieu.svg', 96)}<div><p>${t.findSoon}</p>${k.menu ? `<a class="soon-link" href="${href('menu', lang)}">${t.seeMenu}</a>` : ''}</div></div>${signBoard(data, lang)}</div>
+  <div class="soon-box"><div class="soon">${art(lang, 'bieu-tuong.svg', 96)}<div><p>${t.findSoon}</p>${k.menu ? `<a class="soon-link" href="${href('menu', lang)}">${t.seeMenu}</a>` : ''}</div></div>${signBoard(data, lang)}</div>
 </div>`;
   }
   return `<div class="wrap">
   <div class="page-h"><h1>${t.findTitle}</h1>${k.address ? `<p>${t.findSub}</p>` : ''}</div>
-  <div class="find${maps ? '' : ' one'}">
+  <div class="find${maps ? '' : ' sign'}">
     ${maps ? mapBox(data, lang, 'big') : ''}
     <div class="card">
       ${k.hours ? hoursStatus(lang) : ''}${rows.length ? `<dl>${rows.join('')}</dl>` : ''}${k.address ? '' : `<p class="find-note">${t.addressSoon}</p>`}
       ${buttons.length ? `<div class="btns">${buttons.join('')}</div>` : ''}
     </div>
+    ${maps ? '' : signBoard(data, lang)}
   </div>
 </div>
 ${k.hours ? hoursData(data) : ''}`;
@@ -280,7 +285,7 @@ export function notFound(data) {
   const vi = S.vi;
   const en = S.en;
   return `<div class="wrap nf">
-  ${art('vi', 'dau-hieu.svg', 160, { alt: '' })}
+  ${dayNight('vi', 'oc.svg', 'oc-nen-toi.svg', 200)}
   <h1>${vi.notFoundTitle}</h1>
   <p>${vi.notFoundBody}</p>
   <p class="en" lang="en">${en.notFoundTitle}. ${en.notFoundBody}</p>

@@ -1,5 +1,6 @@
 // Link checker for the built site (dist/): every internal link, asset, #fragment, CSS url(), sitemap entry, canonical,
-// hreflang and Open Graph URL must resolve to a real file (and a real id) inside the output folder. External links are
+// hreflang, Open Graph URL and address of this site in the description for crawlers (JSON-LD) must resolve to a real
+// file (and a real id) inside the output folder. External links are
 // only checked for shape (https), never fetched. Every file in dist/ must be used by something (no orphans).
 // usage: node scripts/check-links.mjs [dist folder]        exit code 1 on any problem
 import { readFile, readdir, stat } from 'node:fs/promises';
@@ -75,6 +76,21 @@ for (const f of htmlFiles) {
     else await check(m[2], file, m[1], !!baseTag);
   }
   for (const m of html.matchAll(/<meta[^>]+(?:property="og:(?:url|image)"|name="twitter:image")[^>]+content="([^"]+)"/g)) await check(m[1], file, 'meta');
+  // the description for crawlers: every address of this site in it (the page, the menu, the share image, the logo)
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([^]*?)<\/script>/g)) {
+    let doc = null;
+    try {
+      doc = JSON.parse(m[1]);
+    } catch {
+      problems.push(`${f}: the JSON-LD block is not valid JSON`);
+    }
+    const walk = async (v) => {
+      if (typeof v === 'string') {
+        if (v.startsWith(site.baseUrl)) await check(v, file, 'JSON-LD');
+      } else if (v && typeof v === 'object') for (const x of Object.values(v)) await walk(x);
+    };
+    await walk(doc);
+  }
   for (const m of html.matchAll(/<img\b[^>]*>/g)) {
     if (!/\salt="/.test(m[0])) problems.push(`${f}: <img> without alt: ${m[0].slice(0, 80)}`);
     if (!/\swidth="\d+"/.test(m[0]) || !/\sheight="\d+"/.test(m[0])) problems.push(`${f}: <img> without width/height: ${m[0].slice(0, 80)}`);

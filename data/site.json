@@ -101,7 +101,7 @@
         "vi": "Nước uống",
         "en": "Drinks",
         "items": [
-          { "vi": "Trà đá", "en": "Iced tea", "art": "tra", "price": 5000, "ways": [], "top": null }
+          { "vi": "Trà đá", "en": "Iced tea", "art": "tra", "price": 5000, "unit": "ly", "ways": [], "top": null }
         ]
       }
     ]

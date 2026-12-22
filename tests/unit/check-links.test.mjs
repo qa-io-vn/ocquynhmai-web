@@ -67,9 +67,19 @@ describe('check-links', () => {
     assert.match(r.out, /orphan file never referenced: assets\/art\/thua\.svg/);
   });
   test('an image without alt', () => {
-    const r = spoiled((d) => edit(d, 've-quan.html', ' alt="Logo', ' data-alt="Logo'));
+    const r = spoiled((d) => edit(d, 've-quan.html', ' alt="Con ốc', ' data-alt="Con ốc'));
     assert.equal(r.ok, false);
     assert.match(r.out, /without alt/);
+  });
+  test('the description for crawlers names a logo file that is not there', () => {
+    const r = spoiled((d) => edit(d, 'index.html', 'assets/art/bieu-tuong.svg"', 'assets/art/khong-co.svg"'));
+    assert.equal(r.ok, false);
+    assert.match(r.out, /JSON-LD "[^"]*khong-co\.svg" -> missing file assets\/art\/khong-co\.svg/);
+  });
+  test('the description for crawlers is broken JSON', () => {
+    const r = spoiled((d) => edit(d, 'index.html', '<script type="application/ld+json">{', '<script type="application/ld+json">{,'));
+    assert.equal(r.ok, false);
+    assert.match(r.out, /JSON-LD block is not valid JSON/);
   });
   test('an insecure http link', () => {
     const r = spoiled((d) => edit(d, 'index.html', 'href="thuc-don.html"', 'href="http://example.com/"'));

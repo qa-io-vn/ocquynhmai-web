@@ -197,6 +197,10 @@ describe('a filled data file (synthetic facts)', () => {
     assert.match(html, /180\.000đ <small>\/ kg<\/small>/);
     assert.doesNotMatch(html, /class="draft"/);
   });
+  test('a drink is priced by the glass, in both languages, never by the plate', () => {
+    assert.match(page(r.dist, 'thuc-don.html'), /<h3>Trà đá<\/h3>[^]*?<p class="price">5\.000đ <small>\/ ly<\/small><\/p>/);
+    assert.match(page(r.dist, 'en/menu.html'), /<h3>Iced tea<\/h3>[^]*?<p class="price">5\.000đ <small>\/ glass<\/small><\/p>/);
+  });
   test('phone, maps, Zalo and Facebook become links; the find page gets its buttons', () => {
     const html = page(r.dist, 'tim-quan.html');
     assert.match(html, /href="tel:0900000000"/);
@@ -359,7 +363,7 @@ describe('kit v2: Messenger link, the form flags, fonts, manifest and the contac
     for (const f of named) assert.ok(existsSync(path.join(r.dist, 'assets', 'fonts', f)), f);
     assert.ok(named.some((f) => f.includes('vietnamese')));
     assert.doesNotMatch(css, /url\((["']?)(https?:)?\/\//, 'no font or image from outside');
-    for (const f of ['OFL-Baloo2.txt', 'OFL-BeVietnamPro.txt', 'OFL-PaytoneOne.txt']) assert.match(readFileSync(path.join(root, 'licenses', f), 'utf8'), /SIL OPEN FONT LICENSE/i);
+    for (const f of ['OFL-Baloo2.txt', 'OFL-BeVietnamPro.txt']) assert.match(readFileSync(path.join(root, 'licenses', f), 'utf8'), /SIL OPEN FONT LICENSE/i);
   });
   test('site.webmanifest: relative icons that exist, the brand colours', () => {
     const r = build(clone());

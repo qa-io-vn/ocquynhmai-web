@@ -48,7 +48,7 @@ export function restaurantJsonLd(data, lang) {
     description: description(data, 'home', lang),
     url: page('home'),
     image: base + data.site.ogImage,
-    logo: base + 'assets/art/dau-hieu.svg',
+    logo: base + 'assets/art/bieu-tuong.svg',
     servesCuisine: lang === 'vi' ? ['Ốc', 'Hải sản'] : ['Snails', 'Seafood'],
     inLanguage: lang,
   };
@@ -93,7 +93,7 @@ function searchPanel(data, page, lang) {
   if (!known(data).menu) return '';
   const t = S[lang].search;
   const menuHref = href('menu', lang);
-  const index = allItems(data).map((it) => ({ vi: it.vi, en: it.en, p: formatPrice(it.price), u: it.unit === 'kg' ? S[lang].perKg : '', h: `${page.key === 'menu' && !page.notFound ? '' : menuHref}#${dishId(it)}`, a: asset(lang, `art/dia-${it.art}.svg`) }));
+  const index = allItems(data).map((it) => ({ vi: it.vi, en: it.en, p: formatPrice(it.price), u: it.unit === 'kg' ? S[lang].perKg : it.unit === 'ly' ? S[lang].perGlass : '', h: `${page.key === 'menu' && !page.notFound ? '' : menuHref}#${dishId(it)}`, a: asset(lang, `art/dia-${it.art}.svg`) }));
   return `<div class="search-panel" id="dish-search" role="search" hidden>
   <div class="wrap"><label class="sr-only" for="dish-q">${t.label}</label><input id="dish-q" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t.placeholder)}" aria-describedby="dish-hint"><p class="hint" id="dish-hint">${t.hint}</p>
   <p class="count" aria-live="polite" data-none="${esc(t.none)}" data-unit="${t.count}"></p><ul class="hits"></ul></div>
@@ -149,7 +149,7 @@ function footer(data, page, lang) {
   ].filter(Boolean);
   return `<footer class="site-footer">
   <div class="wrap foot">
-    <div class="foot-brand">${art(lang, 'logo-chan-trang.svg', 280, { alt: data.site.name, lazy: true })}<p>${esc(data.tagline[lang])}</p></div>
+    <div class="foot-brand">${art(lang, 'logo-ngang-nen-toi.svg', 280, { alt: data.site.name, lazy: true })}<p>${esc(data.tagline[lang])}</p></div>
     <ul class="foot-links" aria-label="${t.footerNav}">${links}</ul>
     ${legal.length ? `<p class="legal">${legal.join(' · ')}</p>` : ''}
   </div>

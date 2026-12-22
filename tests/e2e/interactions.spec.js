@@ -82,6 +82,70 @@ test.describe('menu page', () => {
     await expect(page.locator('.side a.on')).toHaveText('Cua ghẹ');
   });
 
+  test('the mark follows the reader down the page and back up to the first group', async ({ page }) => {
+    await page.goto('thuc-don.html');
+    await page.locator('#so-ngheu h2').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 100));
+    await expect(page.locator('.side a.on')).toHaveText('Sò, nghêu');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator('.side a.on')).toHaveText('Ốc');
+    await expect(page.locator('.side a.on')).toHaveCount(1);
+  });
+
+  test('the end of the page: the last group is marked; a short last group that is asked for gets the mark itself', async ({ page }) => {
+    await page.goto('thuc-don.html');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.locator('.side a.on')).toHaveText('Nước uống');
+    // "Món nhậu" cannot reach the top of the window (the page ends first): its link still gets the mark
+    await page.locator('.side a', { hasText: 'Món nhậu' }).click();
+    await expect(page).toHaveURL(/#mon-nhau$/);
+    await expect(page.locator('#mon-nhau h2')).toBeInViewport();
+    await expect(page.locator('.side a.on')).toHaveText('Món nhậu');
+    await page.locator('.side a', { hasText: 'Nước uống' }).click();
+    await expect(page.locator('.side a.on')).toHaveText('Nước uống');
+    // the reader leaves the end of the page: the mark goes by what is being read again
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator('.side a.on')).toHaveText('Ốc');
+  });
+
+  test('an address that names a group marks it on arrival; one that names nothing marks the first group', async ({ page, problems }) => {
+    await page.goto('thuc-don.html#cua-ghe');
+    await expect(page.locator('.side a.on')).toHaveText('Cua ghẹ');
+    for (const odd of ['#khong-co', '#%E0%A4%A', '#"><img src=x onerror=alert(1)>', "#');alert(1);//"]) {
+      await page.goto('index.html'); // a fresh visit each time: within one page a new "#…" keeps the place being read
+      await page.goto('thuc-don.html' + odd);
+      await expect(page.locator('.side a.on'), odd).toHaveText('Ốc');
+      await expect(page.locator('.side a.on'), odd).toHaveCount(1);
+    }
+    expect(problems).toEqual([]);
+    // inside the page the same odd address changes nothing either: the mark stays on what is being read
+    await page.goto('thuc-don.html#cua-ghe');
+    await expect(page.locator('.side a.on')).toHaveText('Cua ghẹ');
+    await page.evaluate(() => (location.hash = 'khong-co'));
+    await expect(page.locator('.side a.on')).toHaveText('Cua ghẹ');
+    expect(problems).toEqual([]);
+  });
+
+  test('on a phone a jump stops below the strip of group links, and the marked link stays whole inside the strip', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('thuc-don.html');
+    for (const name of ['Cua ghẹ', 'Nước uống', 'Món nhậu', 'Ốc']) {
+      await page.locator('.side a', { hasText: name }).click();
+      await expect(page.locator('.side a.on'), name).toHaveText(name);
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const strip = document.querySelector('.side').getBoundingClientRect();
+              const on = document.querySelector('.side a.on').getBoundingClientRect();
+              const heading = document.querySelector(location.hash + ' h2').getBoundingClientRect();
+              return { stuck: Math.round(strip.top) === 0, headingClear: heading.top >= strip.bottom, linkWhole: on.left >= 8 && on.right <= window.innerWidth - 8, sideways: document.documentElement.scrollWidth - window.innerWidth };
+            }),
+          { message: name },
+        )
+        .toEqual({ stuck: true, headingClear: true, linkWhole: true, sideways: 0 });
+    }
+  });
+
   test('every dish shows its cooking styles with the favourite marked, and its price', async ({ page }) => {
     await page.goto('thuc-don.html');
     const rows = page.locator('.row');

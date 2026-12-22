@@ -56,7 +56,7 @@ test.describe('the kit v2: Đèn Biển', () => {
     expect(await read(Object.keys(THEME.dark))).toEqual(THEME.dark);
   });
 
-  test('the hero by day: Cam Lửa ground under the lamps, the round mark, Xanh Khơi heading with "Ốc" in white', async ({ page }) => {
+  test('the hero by day: Cam Lửa ground under the lamps, the snail of the logo (Xanh Khơi shell, Kem Muối body), Xanh Khơi heading with "Ốc" in white', async ({ page }) => {
     await page.goto('index.html');
     const hero = page.locator('.hero');
     expect(await hero.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(242, 106, 27)');
@@ -64,7 +64,14 @@ test.describe('the kit v2: Đèn Biển', () => {
     expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(14, 44, 82)');
     expect(await page.locator('.hero h1 em').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 255, 255)');
     expect(await page.locator('.hero .kick').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(14, 44, 82)');
-    await expect(page.locator('.hero img.mark')).toHaveAttribute('src', 'assets/art/dau-hieu-nen-toi.svg');
+    await expect(page.locator('.hero img.snail.l-day')).toHaveAttribute('src', 'assets/art/oc-nen-cam.svg');
+    await expect(page.locator('.hero img.snail.l-night')).toHaveAttribute('src', 'assets/art/oc-nen-toi.svg');
+    await expect(page.locator('.hero img.snail.l-day')).toBeVisible();
+    await expect(page.locator('.hero img.snail.l-night')).toBeHidden();
+    await expect(page.locator('.hero img.snail.l-day')).toHaveAccessibleName('Con ốc của Ốc Quỳnh Mai');
+    // the faint shell pattern lies under the words and never takes a tap
+    expect(await hero.evaluate((e) => getComputedStyle(e, '::before').backgroundImage)).toContain('assets/art/hoa-tiet-cam.svg');
+    expect(await hero.evaluate((e) => getComputedStyle(e, '::before').pointerEvents)).toBe('none');
     await expect(page.locator('.hero h1')).toHaveText('Ốc, sò, nghêu, cua ghẹ – nấu theo cách bạn chọn.');
   });
 
@@ -75,12 +82,17 @@ test.describe('the kit v2: Đèn Biển', () => {
     expect(await page.locator('.hero h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 248, 239)');
     expect(await page.locator('.hero h1 em').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 154, 82)');
     expect(await page.locator('.hero .kick').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(255, 201, 60)');
+    // the snail for dark grounds (Kem Muối shell, Cam Lửa body) takes the place of the day one
+    await expect(page.locator('.hero img.snail.l-night')).toBeVisible();
+    await expect(page.locator('.hero img.snail.l-day')).toBeHidden();
+    expect(await page.locator('.hero').evaluate((e) => getComputedStyle(e, '::before').backgroundImage)).toContain('assets/art/hoa-tiet-dem.svg');
   });
 
-  test('no drawing of the old direction (Biển Sơn Tay) is left on any page', async ({ page }) => {
-    for (const p of PAGES) {
+  test('no drawing of the old direction (Biển Sơn Tay) or of the earlier logo is left on any page', async ({ page }) => {
+    for (const p of [...PAGES, { file: '404.html' }]) {
       await page.goto(p.file);
       await expect(page.locator('img[src*="neon"], img[src*="bien-hieu"], img[src*="chalk"]'), p.file).toHaveCount(0);
+      await expect(page.locator('img[src*="dau-hieu"], img[src*="logo-dung"], img[src*="logo-chan-trang"]'), p.file).toHaveCount(0);
     }
   });
 

@@ -399,8 +399,9 @@ main:focus {
   background: var(--tone-2-soft);
 }
 
-/* hero: Cam Lửa by day, the sea at night (Xanh Khơi) after 17:30, under a string of lamps; the round mark on the right */
+/* hero: Cam Lửa by day, the sea at night (Xanh Khơi) after 17:30, under a string of lamps; the snail of the logo on the right */
 .hero {
+  position: relative;
   background-color: var(--hero);
   background-image: url("art/day-den.svg");
   background-repeat: repeat-x;
@@ -409,7 +410,21 @@ main:focus {
   color: var(--hero-ink);
   padding: 84px 0 76px;
 }
+/* the guide's repeat pattern (shells, waves, lamp dots), faint, and fading out towards the words so they stay easy to read */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 60px 0 0;
+  background: url("art/hoa-tiet-cam.svg") 0 0 / 132px 120px;
+  -webkit-mask-image: linear-gradient(100deg, transparent 40%, #000 72%);
+  mask-image: linear-gradient(100deg, transparent 40%, #000 72%);
+  pointer-events: none;
+}
+[data-theme="dark"] .hero::before {
+  background-image: url("art/hoa-tiet-dem.svg");
+}
 .hero .wrap {
+  position: relative;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 48px;
@@ -487,8 +502,10 @@ p.open.is-closed .dot {
   align-items: center;
   gap: 6px;
 }
-.art .mark {
-  width: 300px;
+.art .snail {
+  width: 420px;
+  max-width: 100%;
+  height: auto;
 }
 .ways-strip {
   display: flex;
@@ -513,6 +530,18 @@ section.s {
   font-size: 34px;
   font-weight: 800;
   line-height: 1.1;
+}
+/* the guide's short wave under each section heading: Xanh Biển by day, Cam Chín in the evening */
+.s h2::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 12px;
+  margin-top: 8px;
+  background: url("art/song.svg") no-repeat;
+}
+[data-theme="dark"] .s h2::after {
+  background-image: url("art/song-dem.svg");
 }
 .sub {
   color: var(--ink-muted);
@@ -990,8 +1019,10 @@ section.s {
   gap: 28px;
   padding-bottom: 64px;
 }
-.find.one {
-  grid-template-columns: minmax(0, 560px);
+/* no map to show yet: the shop's signboard stands beside the card */
+.find.sign {
+  grid-template-columns: 1fr 1.1fr;
+  align-items: start;
 }
 .find .card p.open {
   margin: 0 0 16px;
@@ -1109,7 +1140,7 @@ a[href^="tel:"] {
   gap: 12px;
 }
 .nf img {
-  width: 160px;
+  width: 200px;
 }
 .nf h1 {
   font-size: 40px;
@@ -1212,8 +1243,9 @@ a[href^="tel:"] {
   .info {
     grid-template-columns: 1fr;
   }
-  /* the find page: the map above the facts (beside it the card is too narrow for a line of hours) */
-  .find {
+  /* the find page: the map (or the signboard) above or below the facts: beside it the card is too narrow for a line of hours */
+  .find,
+  .find.sign {
     grid-template-columns: 1fr;
   }
   .find .map.big {
@@ -1254,8 +1286,13 @@ a[href^="tel:"] {
   .hero .art {
     order: -1;
   }
-  .art .mark {
-    width: 168px;
+  .art .snail {
+    width: 232px;
+  }
+  .hero::before {
+    inset: 38px 0 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 20%, transparent 40%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 20%, transparent 40%);
   }
   .hero h1 {
     font-size: 36px;
@@ -1295,7 +1332,6 @@ a[href^="tel:"] {
   .qr .wrap,
   .about,
   .find,
-  .find.one,
   .soon-box,
   .vals-2 {
     grid-template-columns: 1fr;
@@ -1328,12 +1364,19 @@ a[href^="tel:"] {
     padding-left: 24px;
     overflow-x: auto;
   }
+  /* as wide as its links, so the strip scrolls a little past the last one instead of ending on the window's edge */
   .side ul {
     position: static;
     flex-direction: row;
+    width: max-content;
+    padding-right: 24px;
   }
   .side li {
     flex: none;
+  }
+  /* a group that is jumped to stops below the strip of group links, which stays at the top of the window */
+  .cat {
+    scroll-margin-top: 76px;
   }
   .page-h h1,
   .about h1 {
@@ -1375,6 +1418,14 @@ a[href^="tel:"] {
   .side {
     margin: 0 -16px;
     padding-left: 16px;
+  }
+  .side ul {
+    padding-right: 16px;
+  }
+  /* the line above the heading keeps to one line down to 320 px */
+  .kick {
+    font-size: 12px;
+    letter-spacing: 0.14em;
   }
   .hero h1 {
     font-size: 31px;

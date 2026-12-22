@@ -216,6 +216,11 @@ function measure() {
     hoursSlack: times.length ? Math.min(...times.map((e) => box(e).width - textBox(e).width - (parseFloat(getComputedStyle(e).paddingLeft) + parseFloat(getComputedStyle(e).paddingRight)) * zoom)) / zoom : null,
     // stacked: the two parts share the same columns of the window instead of standing side by side
     heroStacked: heroText && heroArt ? box(heroArt).left < box(heroText).right - 4 && box(heroText).left < box(heroArt).right - 4 : null,
+    // the line above the hero's heading, and the snail of the logo beside or above it
+    kickLines: document.querySelector('.hero .kick') ? lines(document.querySelector('.hero .kick')) : null,
+    snail: [...document.querySelectorAll('.hero .art img.snail')].filter(shown).map((e) => ({ w: box(e).width / zoom, ratio: box(e).width / box(e).height, inArt: box(e).left >= box(heroArt).left - 1 && box(e).right <= box(heroArt).right + 1 })),
+    // the find page without a map: the hours card and the signboard
+    findParts: [...document.querySelectorAll('.find.sign > *')].filter(shown).map((e) => ({ left: Math.round(box(e).left), w: box(e).width / zoom })),
     sigCols: sig.length ? new Set(sig.map((e) => Math.round(box(e).left))).size : null,
     sigCount: sig.length,
     footRows: [...footRows.values()],
@@ -243,6 +248,20 @@ function check(m, at, w) {
   expect(m.splitPills, `${at}: the open-now dot sits above its words`).toEqual([]);
   if (m.hoursSlack !== null) expect(m.hoursSlack, `${at}: the times' column takes room the day names need`).toBeLessThanOrEqual(2);
   if (m.heroStacked !== null) expect(m.heroStacked, `${at}: hero stacked only up to ${PHONE} px`).toBe(w <= PHONE);
+  if (m.kickLines !== null) expect(m.kickLines, `${at}: the line above the hero's heading breaks in two`).toBe(1);
+  if (m.heroStacked !== null) {
+    // one snail shows (the day or the evening drawing), whole inside its part of the hero, in the logo's own proportions
+    expect(m.snail.length, `${at}: one snail in the hero`).toBe(1);
+    expect(m.snail[0].inArt, `${at}: the snail sticks out of its part of the hero`).toBe(true);
+    expect(Math.abs(m.snail[0].ratio - 173 / 109), `${at}: the snail is squeezed or stretched`).toBeLessThan(0.02);
+    expect(m.snail[0].w, `${at}: the snail is too small to read as the logo's snail`).toBeGreaterThanOrEqual(w <= PHONE ? 200 : 260);
+  }
+  if (m.findParts.length) {
+    // the signboard stands beside the hours card only where the card keeps room for a line of hours
+    expect(m.findParts.length, `${at}: the hours card and the signboard`).toBe(2);
+    expect(new Set(m.findParts.map((p) => p.left)).size, `${at}: card and signboard side by side only above ${NARROW} px`).toBe(w <= NARROW ? 1 : 2);
+    for (const p of m.findParts) expect(p.w, `${at}: a part of the find page is too narrow`).toBeGreaterThanOrEqual(Math.min(280, w - 48));
+  }
   if (m.sigCount === 4) expect(m.sigCols, `${at}: must-try dishes two a row up to ${NARROW} px, four above`).toBe(w <= NARROW ? 2 : 4);
   if (m.footRows.length > 1) expect(Math.min(...m.footRows), `${at}: a footer link stands alone on its row (${m.footRows.join(' + ')})`).toBeGreaterThanOrEqual(2);
   expect(m.footerGap, `${at}: the footer does not reach the bottom`).toBeLessThanOrEqual(1);

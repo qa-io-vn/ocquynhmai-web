@@ -78,7 +78,7 @@ function validate(d) {
       if (!/^[a-z]+$/.test(it.art ?? '')) fail(`dish "${it.vi}": art must name a drawing (dia-<art>.svg)`);
       if (it.price !== null && !(Number.isInteger(it.price) && it.price > 0 && it.price % 1000 === 0)) fail(`dish "${it.vi}": price must be null or a whole number of đồng in thousands`);
       if (it.price !== null && !d.menu.confirmed) fail(`dish "${it.vi}" has a price but menu.confirmed is false: confirm the menu first`);
-      if (it.unit !== undefined && it.unit !== 'kg') fail(`dish "${it.vi}": unit can only be "kg" (or left out for a plate)`);
+      if (it.unit !== undefined && it.unit !== 'kg' && it.unit !== 'ly') fail(`dish "${it.vi}": unit can only be "kg" or "ly" (a glass), or left out for a plate`);
       if (!Array.isArray(it.ways) || !it.ways.every((w) => d.menu.ways.includes(w))) fail(`dish "${it.vi}": every way must be one of menu.ways`);
       if (it.ways.length ? !it.ways.includes(it.top) : it.top !== null) fail(`dish "${it.vi}": top must be one of its ways (null when it has none)`);
     }

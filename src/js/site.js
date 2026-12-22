@@ -199,22 +199,66 @@
     });
   }
 
-  /** The menu page: the group link of the group being read is marked. */
+  /**
+   * The menu page: the link of the group being read is marked. That is the last group whose heading has passed the
+   * reading line (three tenths down the window), whichever way the reader scrolls. At the end of the page the last
+   * groups are too short to reach that line: there the group the reader just jumped to is marked while its heading is
+   * on screen, else the last group. On a phone the marked link is brought into view inside its strip.
+   */
   function groupLinks() {
+    var side = document.querySelector('.side');
     var links = document.querySelectorAll('.side a');
-    if (!links.length || !('IntersectionObserver' in window)) return;
-    function mark(id) {
-      for (var i = 0; i < links.length; i++) links[i].classList.toggle('on', links[i].getAttribute('href') === '#' + id);
-    }
-    mark(links[0].getAttribute('href').slice(1));
-    var io = new IntersectionObserver(
-      function (entries) {
-        for (var i = 0; i < entries.length; i++) if (entries[i].isIntersecting) mark(entries[i].target.id);
-      },
-      { rootMargin: '-20% 0px -70% 0px' },
-    );
     var cats = document.querySelectorAll('.cat');
-    for (var j = 0; j < cats.length; j++) io.observe(cats[j]);
+    if (!side || !links.length || !cats.length) return;
+    var marked = null;
+    var waiting = false;
+    /** Moves the strip of links sideways (never the page) until the link is whole inside it. */
+    function reveal(link) {
+      if (side.scrollWidth <= side.clientWidth) return;
+      var room = side.getBoundingClientRect();
+      var box = link.getBoundingClientRect();
+      if (box.left < room.left + 16) side.scrollLeft -= room.left + 16 - box.left;
+      else if (box.right > room.right - 16) side.scrollLeft += box.right - (room.right - 16);
+    }
+    function mark(id) {
+      if (id === marked) return;
+      marked = id;
+      for (var i = 0; i < links.length; i++) {
+        var on = links[i].getAttribute('href') === '#' + id;
+        links[i].classList.toggle('on', on);
+        if (on) reveal(links[i]);
+      }
+    }
+    function reading() {
+      // a group that was jumped to stands its scroll margin below the top: the line never lies above that
+      var line = Math.max(window.innerHeight * 0.3, (parseFloat(getComputedStyle(cats[0]).scrollMarginTop) || 0) + 8);
+      var id = cats[0].id;
+      var asked = null;
+      for (var j = 0; j < cats.length; j++) {
+        if (cats[j].getBoundingClientRect().top <= line) id = cats[j].id;
+        // group ids are plain slugs: the address is only compared, never used to look anything up
+        if ('#' + cats[j].id === window.location.hash) asked = cats[j];
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+        var top = asked ? asked.getBoundingClientRect().top : -1;
+        if (asked && top >= -1 && top < window.innerHeight) id = asked.id;
+        else if (window.scrollY > 0) id = cats[cats.length - 1].id;
+      }
+      return id;
+    }
+    function update() {
+      waiting = false;
+      mark(reading());
+    }
+    function later() {
+      if (waiting) return;
+      waiting = true;
+      window.requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    window.addEventListener('hashchange', later);
   }
 
   function start() {

@@ -4,17 +4,18 @@
     "baseUrl": "https://qa-io-vn.github.io/ocquynhmai-web/",
     "basePath": "/ocquynhmai-web/",
     "ogImage": "assets/og.png",
-    "themeColor": "#33201A",
-    "darkFrom": "17:30",
-    "darkTo": "05:00"
+    "themeColor": "#33201A"
   },
   "tagline": {
-    "vi": "Ốc, sò, nghêu, cua ghẹ – nấu theo cách bạn chọn.",
-    "en": "Snails, cockles, clams and crab – cooked the way you like."
+    "vi": "Ốc, sò, nghêu,|cua ghẹ:|nấu theo cách|bạn chọn.",
+    "en": "Snails, clams,|cockles, crab:|cooked the way|you like."
   },
-  "kicker": {
-    "vi": "Quán ốc · Sò · Nghêu · Cua ghẹ",
-    "en": "Snails · Cockles · Clams · Crab"
+  "opening": {
+    "date": null
+  },
+  "hours": {
+    "rows": [],
+    "holidays": null
   },
   "contact": {
     "address": null,
@@ -26,33 +27,22 @@
     "parking": null,
     "legalName": null
   },
-  "hours": {
-    "rows": [
-      { "days": [0, 1, 2, 3, 4, 5, 6], "vi": "Thứ Hai – Chủ Nhật", "en": "Mon – Sun", "open": "16:00", "close": "23:30" }
-    ],
-    "holidays": null
-  },
   "story": null,
-  "ordering": {
-    "live": false
-  },
+  "ordering": { "live": false },
   "booking": { "live": false },
   "recruitment": { "live": false },
   "menu": {
     "confirmed": true,
-    "note": {
-      "vi": "Giá tham khảo, có thể thay đổi theo mùa.",
-      "en": "Indicative prices; they may change with the season."
-    },
+    "sample": true,
     "ways": [
-      "Luộc",
-      "Hấp sả",
-      "Xào me",
-      "Xào bơ tỏi",
-      "Nướng mỡ hành",
-      "Rang muối",
-      "Xào dừa",
-      "Nướng tiêu"
+      { "id": "luoc", "vi": "Luộc", "en": "Boiled" },
+      { "id": "hap-sa", "vi": "Hấp sả", "en": "Lemongrass" },
+      { "id": "xao-me", "vi": "Xào me", "en": "Tamarind" },
+      { "id": "xao-bo-toi", "vi": "Xào bơ tỏi", "en": "Garlic butter" },
+      { "id": "nuong-mo-hanh", "vi": "Nướng mỡ hành", "en": "Scallion oil" },
+      { "id": "rang-muoi", "vi": "Rang muối", "en": "Salt-roasted" },
+      { "id": "xao-dua", "vi": "Xào dừa", "en": "Coconut" },
+      { "id": "nuong-tieu", "vi": "Nướng tiêu", "en": "Black pepper" }
     ],
     "categories": [
       {
@@ -60,11 +50,11 @@
         "vi": "Ốc",
         "en": "Snails",
         "items": [
-          { "vi": "Ốc hương", "en": "Sweet snails", "art": "oc", "price": 120000, "ways": ["Xào bơ tỏi", "Rang muối", "Hấp sả"], "top": "Xào bơ tỏi" },
-          { "vi": "Ốc móng tay", "en": "Razor clams", "art": "mongtay", "price": 70000, "ways": ["Xào me", "Xào bơ tỏi", "Nướng mỡ hành"], "top": "Xào me" },
-          { "vi": "Ốc len", "en": "Mud creepers", "art": "oc", "price": 70000, "ways": ["Xào dừa", "Xào me"], "top": "Xào dừa" },
-          { "vi": "Ốc mỡ", "en": "Fat snails", "art": "oc", "price": 60000, "ways": ["Xào me", "Luộc", "Xào bơ tỏi"], "top": "Xào me" },
-          { "vi": "Ốc bươu", "en": "Apple snails", "art": "oc", "price": 50000, "ways": ["Luộc", "Hấp sả", "Nướng tiêu"], "top": "Hấp sả" }
+          { "vi": "Ốc hương", "en": "Sweet snails", "art": "oc-huong", "price": 120000, "ways": ["hap-sa", "xao-bo-toi", "rang-muoi"], "top": "xao-bo-toi" },
+          { "vi": "Ốc móng tay", "en": "Razor clams", "art": "oc-mong-tay", "price": 70000, "ways": ["xao-me", "xao-bo-toi", "nuong-mo-hanh"], "top": "xao-me" },
+          { "vi": "Ốc len", "en": "Mud creepers", "art": "oc-len", "price": 70000, "ways": ["xao-me", "xao-dua"], "top": "xao-dua" },
+          { "vi": "Ốc mỡ", "en": "Fat snails", "art": "oc-mo", "price": 60000, "ways": ["luoc", "xao-me", "xao-bo-toi"], "top": "xao-me" },
+          { "vi": "Ốc bươu", "en": "Apple snails", "art": "oc-buou", "price": 50000, "ways": ["luoc", "hap-sa", "nuong-tieu"], "top": "hap-sa" }
         ]
       },
       {
@@ -72,10 +62,10 @@
         "vi": "Sò, nghêu",
         "en": "Clams & cockles",
         "items": [
-          { "vi": "Nghêu", "en": "Clams", "art": "ngheu", "price": 50000, "ways": ["Hấp sả", "Xào bơ tỏi"], "top": "Hấp sả" },
-          { "vi": "Sò điệp", "en": "Scallops", "art": "so", "price": 70000, "ways": ["Nướng mỡ hành", "Hấp sả"], "top": "Nướng mỡ hành" },
-          { "vi": "Sò lông", "en": "Hairy cockles", "art": "ngheu", "price": 60000, "ways": ["Nướng mỡ hành", "Xào me", "Luộc"], "top": "Nướng mỡ hành" },
-          { "vi": "Sò huyết", "en": "Blood cockles", "art": "so", "price": 90000, "ways": ["Rang muối", "Luộc"], "top": "Rang muối" }
+          { "vi": "Nghêu", "en": "Clams", "art": "ngheu", "price": 50000, "ways": ["hap-sa", "xao-bo-toi"], "top": "hap-sa" },
+          { "vi": "Sò điệp", "en": "Scallops", "art": "so-diep", "price": 70000, "ways": ["hap-sa", "nuong-mo-hanh"], "top": "nuong-mo-hanh" },
+          { "vi": "Sò lông", "en": "Hairy cockles", "art": "so-long", "price": 60000, "ways": ["luoc", "xao-me", "nuong-mo-hanh"], "top": "nuong-mo-hanh" },
+          { "vi": "Sò huyết", "en": "Blood cockles", "art": "so-huyet", "price": 90000, "ways": ["luoc", "rang-muoi"], "top": "rang-muoi" }
         ]
       },
       {
@@ -83,33 +73,21 @@
         "vi": "Cua ghẹ",
         "en": "Crab",
         "items": [
-          { "vi": "Ghẹ", "en": "Blue crab", "art": "cua", "price": 150000, "unit": "kg", "ways": ["Luộc", "Hấp sả", "Rang muối"], "top": "Luộc" },
-          { "vi": "Cua đồng", "en": "Field crab", "art": "cua", "price": 80000, "ways": ["Rang muối", "Xào me"], "top": "Rang muối" }
+          { "vi": "Ghẹ", "en": "Blue crab", "art": "ghe", "price": 150000, "unit": "kg", "ways": ["luoc", "hap-sa", "rang-muoi"], "top": "luoc" },
+          { "vi": "Cua đồng", "en": "Field crab", "art": "cua-dong", "price": 80000, "ways": ["xao-me", "rang-muoi"], "top": "rang-muoi" }
         ]
       },
       {
-        "id": "mon-nhau",
-        "vi": "Món nhậu",
-        "en": "Sides",
+        "id": "an-kem",
+        "vi": "Ăn kèm",
+        "en": "On the side",
         "items": [
-          { "vi": "Rau muống xào tỏi", "en": "Garlic morning glory", "art": "rau", "price": 35000, "ways": [], "top": null },
-          { "vi": "Bánh mì chấm sốt", "en": "Bread for the sauce", "art": "banhmi", "price": 5000, "ways": [], "top": null }
-        ]
-      },
-      {
-        "id": "nuoc",
-        "vi": "Nước uống",
-        "en": "Drinks",
-        "items": [
-          { "vi": "Trà đá", "en": "Iced tea", "art": "tra", "price": 5000, "unit": "ly", "ways": [], "top": null }
+          { "vi": "Rau muống xào tỏi", "en": "Garlic morning glory", "art": "rau-muong", "price": 35000, "ways": [], "top": null },
+          { "vi": "Bánh mì chấm sốt", "en": "Bread for the sauce", "art": "banh-mi", "price": 5000, "unit": "ổ", "ways": [], "top": null },
+          { "vi": "Trà đá", "en": "Iced tea", "art": "tra-da", "price": 5000, "unit": "ly", "ways": [], "top": null }
         ]
       }
     ]
   },
-  "mustTry": [
-    "Ốc hương",
-    "Ốc móng tay",
-    "Sò điệp",
-    "Ghẹ"
-  ]
+  "mustTry": ["Ốc hương", "Ốc móng tay", "Sò điệp", "Ghẹ"]
 }

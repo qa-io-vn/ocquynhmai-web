@@ -1,10 +1,8 @@
-/* Ốc Quỳnh Mai: one stylesheet, after the concept "Nở về đêm" built around the logo (dark brown, orange, a little yellow).
-   The colour custom properties (--surface, --ink, --accent …) come first in the built file, from data/theme.json.
-   Brand constants that never change with the theme: Nâu Đêm #33201A (the ground of the logo: header, hero and footer have
-   it at every hour, the logo is never recoloured), Nâu Thẫm #24150F, Kem Muối #FFF8EF, Vàng Đèn #FFC93C (only lamps,
-   badges and the "most ordered" dot), Cam Lửa #F26A1B (shapes and large words on brown, never small text on cream).
-   One accent on screen: Cam Cháy by day, Cam Chín after 17:30, for prices and the order actions.
-   Fonts: Baloo 2 (headings) and Be Vietnam Pro (text), SIL OFL 1.1, self-hosted (font-src 'self'). */
+/* Ốc Quỳnh Mai: one stylesheet, after the shop's brand book ("Nở về đêm": dark brown, orange, a little yellow).
+   One look at every hour. A section takes a ground (.nen-…) and every part inside follows it.
+   Yellow is the lamp and nothing else: the full stop of a headline, "Nên thử" in the menu, the seven lamps of the last evenings.
+   Sizes start with the phone (the design is drawn at 390 px); then 700 px, 1024 px and the big screens.
+   Fonts: Baloo 2 (headings, prices) and Be Vietnam Pro (text), SIL OFL 1.1, self-hosted. */
 
 @font-face{font-family:'Baloo 2';font-style:normal;font-weight:700;font-display:swap;src:url("fonts/baloo-2-latin-700-normal.woff2") format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Baloo 2';font-style:normal;font-weight:700;font-display:swap;src:url("fonts/baloo-2-vietnamese-700-normal.woff2") format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
@@ -14,1482 +12,413 @@
 @font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:400;font-display:swap;src:url("fonts/be-vietnam-pro-vietnamese-400-normal.woff2") format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 @font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:600;font-display:swap;src:url("fonts/be-vietnam-pro-latin-600-normal.woff2") format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:600;font-display:swap;src:url("fonts/be-vietnam-pro-vietnamese-600-normal.woff2") format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
-@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:800;font-display:swap;src:url("fonts/be-vietnam-pro-latin-800-normal.woff2") format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:800;font-display:swap;src:url("fonts/be-vietnam-pro-vietnamese-800-normal.woff2") format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:700;font-display:swap;src:url("fonts/be-vietnam-pro-latin-700-normal.woff2") format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-weight:700;font-display:swap;src:url("fonts/be-vietnam-pro-vietnamese-700-normal.woff2") format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+/* ---------- colours and grounds ---------- */
 :root {
-  --nau: #33201a;
-  --nau-tham: #24150f;
-  --kem: #fff8ef;
-  --vang: #ffc93c;
-  --cam-lua: #f26a1b;
-  --cam-chin: #ff9a52;
-  --suong: #fde8da;
-  --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --display: "Baloo 2", "Be Vietnam Pro", system-ui, sans-serif;
-  /* how much the page is enlarged on a big screen (see "big screens" at the end) */
-  --z: 1;
-  color-scheme: light;
-}
-[data-theme="dark"] {
+  --nau-dem: #33201a; --cam-lua: #f26a1b; --vang-den: #ffc93c; --kem-muoi: #fff8ef;
+  --nau-tham: #24150f; --cam-chay: #b93c0a; --cam-chin: #ff9a52; --cam-suong: #fde8da;
+  --nau-chim: #4a3026; /* a lamp that is not lit */
+  --quang-den: #5c4120; /* the halo of a lit lamp on brown */
+  --tit: "Baloo 2", "Be Vietnam Pro", system-ui, sans-serif;
+  --than: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --le: clamp(16px, 5.13vw, 20px); /* the margin of the page */
   color-scheme: dark;
 }
+.nen-nau { --nen: var(--nau-dem); --muc: var(--kem-muoi); --phu: #dcc9ba; --mau-tit: var(--cam-lua); --mau-gia: var(--cam-chin); --mau-ke: #5e4032; --quang: var(--quang-den); }
+.nen-tham { --nen: var(--nau-tham); --muc: var(--kem-muoi); --phu: #dcc9ba; --mau-tit: var(--cam-lua); --mau-gia: var(--cam-chin); --mau-ke: var(--nau-chim); --quang: #523719; }
+.nen-kem { --nen: var(--kem-muoi); --muc: var(--nau-dem); --phu: #6b5347; --mau-tit: var(--cam-chay); --mau-gia: var(--cam-chay); --mau-ke: #e8dacb; --quang: var(--nau-dem); color-scheme: light; }
+.nen-cam { --nen: var(--cam-lua); --muc: var(--nau-dem); --phu: var(--nau-dem); --mau-tit: var(--nau-dem); --mau-gia: var(--nau-dem); --mau-ke: #d4560f; --quang: var(--nau-dem); }
+.nen-nau, .nen-tham, .nen-kem, .nen-cam { background: var(--nen); color: var(--muc); }
+
+/* ---------- a clean sheet ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { font: 400 16px/1.45 var(--than); color: var(--kem-muoi); background: var(--nau-dem); min-width: 320px; min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+main { flex: 1 0 auto; }
+main:focus { outline: none; }
+img, svg { display: block; }
+img { height: auto; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+h1, h2, h3, h4 { font: inherit; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--muc, var(--kem-muoi)); outline-offset: 3px; border-radius: 4px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -100px; z-index: 10; background: var(--kem-muoi); color: var(--nau-dem); padding: 12px 16px; border-radius: 12px; font-weight: 700; }
+.skip:focus { top: 12px; }
+.wrap { width: min(100% - 2 * var(--le), 1160px); margin-inline: auto; }
+
+/* ---------- words ---------- */
+.tieu-de { font: 800 46px/.92 var(--tit); letter-spacing: -.012em; color: var(--mau-tit); margin-left: -2px; }
+.tieu-de .kem { color: var(--muc); }
+.tieu-de.vua { font-size: 26px; line-height: 1; margin-left: 0; }
+.tieu-de.rat-to { font-size: clamp(62px, 19.5vw, 76px); }
+.lien { white-space: nowrap; }
+.nhan { font-weight: 600; font-size: 15px; line-height: 1.2; color: var(--mau-gia); }
+.nho { font-size: 14px; line-height: 1.4; color: var(--phu); }
+.loi { font-size: 17px; }
+.gia { font: 700 21px/1.15 var(--tit); color: var(--mau-gia); white-space: nowrap; }
+.gia small { font: 600 14px/1 var(--than); margin-left: .06em; }
+.the-mau { display: inline-block; font: 700 14px/1 var(--than); letter-spacing: .04em; padding: .64em .6em .42em; border-radius: .35em; background: var(--kem-muoi); color: var(--nau-dem); white-space: nowrap; }
+.nen-kem .the-mau { box-shadow: inset 0 0 0 1px var(--nau-dem); }
+
+/* ---------- the lamp ---------- */
+/* drawn eight times as large and made small again: a box on whole pixels would come out as an egg */
+.den { display: inline-block; position: relative; width: .28em; height: .28em; margin-left: .07em; margin-bottom: -.008em; z-index: 0; }
+.den::after, .den::before { content: ""; position: absolute; inset: -350%; border-radius: 50%; background: var(--vang-den); transform: scale(.125); }
+.den::before { content: none; background: var(--quang); z-index: -1; }
+/* on a light ground the lamp stands in a brown ring: bare yellow on cream looks like a badly printed dot */
+:is(.nen-kem, .nen-cam) .den:not(.sang) { width: .25em; height: .25em; margin-left: .12em; margin-bottom: .045em; }
+:is(.nen-kem, .nen-cam) .den:not(.sang)::before { content: ""; inset: -525%; }
+/* before a dish: try this one. The halo is 1.7 times the lamp */
+.den.sang { width: 12px; height: 12px; margin: 0 9px 0 4px; vertical-align: middle; }
+.den.sang::before { content: ""; inset: -630%; }
+/* the dots of the board: cannot, can, try it so */
+.o { display: block; flex: none; width: 8px; height: 8px; margin: 0 auto; border-radius: 50%; background: var(--nau-chim); }
+.o.kem { width: 11px; height: 11px; background: var(--kem-muoi); }
+.o.vang { width: 15px; height: 15px; background: var(--vang-den); box-shadow: 0 0 0 5.5px var(--quang); }
+.khoa { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; line-height: 1.3; }
+.khoa span { display: inline-flex; align-items: center; gap: 13px; white-space: nowrap; }
+.khoa .o { margin: 4px 0 4px 6px; }
+
+/* the sentence ends, the lamp comes on */
 @media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-body {
-  font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--ink);
-  background: var(--surface);
-  -webkit-font-smoothing: antialiased;
-  min-width: 320px;
-  /* a short page (find us before the shop gives its address) keeps the footer at the bottom, no blank band under it */
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-h1,
-h2,
-h3 {
-  font-family: var(--display);
-  font-weight: 800;
-  letter-spacing: -0.005em;
-}
-body > main {
-  flex: 1 0 auto;
-}
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-a {
-  color: inherit;
-}
-ul,
-ol {
-  list-style: none;
-}
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-.skip {
-  position: absolute;
-  left: 12px;
-  top: -100px;
-  z-index: 10;
-  background: var(--inverse);
-  color: var(--inverse-ink);
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-weight: 800;
-}
-.skip:focus {
-  top: 12px;
-}
-main:focus {
-  outline: none;
-}
-.wrap {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 0 24px;
+  .mo-dau .den::after { animation: len-den .8s .5s both; }
+  @keyframes len-den { from { background: var(--nau-chim); } }
 }
 
+/* ---------- buttons ---------- */
+.nut { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 22px; border-radius: 14px; background: var(--cam-lua); color: var(--nau-dem); font: 700 17px/1.2 var(--than); text-align: center; text-decoration: none; }
+.nut:hover { background: var(--cam-chin); }
+.nen-kem .nut { --muc: var(--nau-dem); }
+.nut.phu { background: none; color: var(--muc); box-shadow: inset 0 0 0 2px var(--mau-ke); }
+.nut.phu:hover { box-shadow: inset 0 0 0 2px var(--phu); }
+.nut-hang { display: flex; flex-wrap: wrap; gap: 12px; }
+.vuong { flex: none; min-width: 44px; height: 44px; border-radius: 13px; box-shadow: inset 0 0 0 2px var(--mau-ke); display: grid; place-items: center; font: 700 15px/1 var(--than); text-decoration: none; }
+.vuong:hover { box-shadow: inset 0 0 0 2px var(--phu); }
+.bt { width: 22px; height: 22px; flex: none; }
 
-/* buttons */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 22px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 16px;
-  text-decoration: none;
-  border: 2px solid transparent;
-  text-align: center;
-}
-.btn.inv {
-  background: var(--inverse);
-  color: var(--inverse-ink);
-}
-.btn.line {
-  border-color: currentColor;
-}
-.btn.light {
-  background: var(--kem);
-  color: var(--nau);
-}
-.btn:hover {
-  filter: brightness(1.08);
-}
+/* ---------- header ---------- */
+.site-header { position: relative; z-index: 5; }
+.day-den { position: absolute; inset: 0 0 auto; height: 25px; background: url("art/day-den.svg") 0 0 / 130px auto round no-repeat; }
+.bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 34px 0 12px; }
+/* at least 270 px wide wherever the button leaves the room */
+.logo { flex: 0 1 270px; min-width: 0; }
+.logo img, img.logo { width: 270px; max-width: 100%; }
+.menu-btn { margin-top: 6px; }
+.menu-btn svg { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; }
+.nav-panel { display: none; position: absolute; top: 100%; left: calc(-1 * var(--le)); right: calc(-1 * var(--le)); z-index: 4; padding: 6px var(--le) 24px; background: var(--nau-tham); }
+.nav-panel.open { display: block; }
+.nav-panel nav a { display: flex; align-items: center; min-height: 54px; font-weight: 700; font-size: 18px; text-decoration: none; border-bottom: 1px solid var(--nau-chim); }
+.nav-panel nav a[aria-current] { color: var(--cam-chin); }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.tools .nut { min-height: 44px; font-size: 15px; }
 
-/* header */
-/* Nâu Đêm at every hour, because the logo lies on it; the build gives it the dark set of colours by day too */
-.site-header {
-  position: relative;
-  z-index: 5;
-  color-scheme: dark;
-  color: var(--ink);
-  background: var(--nau);
-  border-bottom: 2px solid var(--line);
-}
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  min-height: 76px;
-}
-.logo {
-  flex: none;
-  display: block;
-  border-radius: 6px;
-}
-.logo img {
-  width: 230px;
-}
-.nav-panel {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  flex: 1;
-}
-.nav-panel ul {
-  display: flex;
-  gap: 22px;
-  font-weight: 700;
-  font-size: 15px;
-}
-.nav-panel ul a {
-  display: inline-block;
-  text-decoration: none;
-  padding: 12px 0 9px;
-  border-bottom: 3px solid transparent;
-}
-.nav-panel ul a[aria-current="page"],
-.nav-panel ul a:hover {
-  border-color: var(--tone-2);
-}
-.nav-panel ul a {
-  white-space: nowrap;
-}
-.r {
-  margin-left: auto;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-.lang {
-  display: flex;
-  border: 2px solid var(--line-strong);
-  border-radius: 12px;
-  overflow: hidden;
-}
-.lang a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 48px;
-  min-height: 44px;
-  padding: 0 10px;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 14px;
-}
-.lang a + a {
-  border-left: 2px solid var(--line-strong);
-}
-.lang a[aria-current] {
-  background: var(--inverse);
-  color: var(--inverse-ink);
-}
-.menu-btn {
-  display: none;
-}
+/* the dish search: a panel under the header */
+.search-panel { position: absolute; top: 100%; left: 0; right: 0; padding: 18px 0 26px; max-height: calc(100vh - 110px); overflow-y: auto; }
+.search-panel input { width: 100%; min-height: 54px; margin: 8px 0 6px; padding: 0 16px; border: 2px solid #ab8f80; border-radius: 14px; background: var(--nau-dem); color: var(--kem-muoi); font: 400 17px/1.2 var(--than); }
+.search-panel input::placeholder { color: var(--phu); opacity: 1; }
+.search-panel .count { margin: 12px 0 8px; font-weight: 700; }
+.search-panel .count:empty { display: none; }
+.hits a { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; min-height: 64px; padding: 6px 0; border-top: 1px solid var(--mau-ke); text-decoration: none; }
+.hits .n { font-weight: 700; }
+.hits .n small { display: block; font-weight: 400; font-size: 14px; color: var(--phu); }
 
-/* the dish search: a round button in the bar, a panel under the header (full screen on phones) */
-.search-btn {
-  display: none;
-}
-.js .search-btn {
-  order: 3;
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px solid var(--line-strong);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-}
-.search-btn[aria-expanded="true"] {
-  background: var(--inverse);
-  color: var(--inverse-ink);
-  border-color: var(--inverse);
-}
-.search-btn svg,
-.fab svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.search-panel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  background: var(--surface-raised);
-  border-bottom: 2px solid var(--line);
-  box-shadow: 0 18px 30px rgb(10 26 48 / 0.18);
-  padding: 20px 0 24px;
-  max-height: 75vh;
-  overflow-y: auto;
-}
-.search-panel[hidden] {
-  display: none;
-}
-.search-panel input {
-  width: 100%;
-  min-height: 56px;
-  padding: 0 18px;
-  border: 2px solid var(--line-strong);
-  border-radius: 16px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 18px;
-}
-.search-panel .hint {
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--ink-muted);
-}
-.search-panel .count {
-  margin-top: 10px;
-  font-weight: 700;
-}
-.search-panel .count:empty {
-  display: none;
-}
-.hits {
-  margin-top: 8px;
-  display: grid;
-  gap: 2px;
-}
-.hits a {
-  display: grid;
-  grid-template-columns: 48px 1fr auto;
-  gap: 14px;
-  align-items: center;
-  min-height: 60px;
-  padding: 6px 8px;
-  border-radius: 12px;
-  text-decoration: none;
-}
-.hits a:hover {
-  background: var(--tone-2-soft);
-}
-.hits .n {
-  font-weight: 700;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.hits .vn {
-  display: block;
-  font-weight: 400;
-  font-size: 14px;
-  color: var(--ink-muted);
-}
-.hits .price {
-  margin: 0;
-  font-size: 17px;
+/* ---------- sections ---------- */
+.phan { padding: 34px 0 30px; }
+.phan.dau { padding-top: 20px; }
+.phan.dau .nhan { margin-bottom: 12px; }
+.nhan + .mo-cua { margin-top: 30px; } /* room for the tall marks of "Sắp mở" */
+.phan .tieu-de:not(.vua) { margin-bottom: 14px; }
+.mot-cot { max-width: 720px; }
+.wrap.mot-cot { margin-inline: max(var(--le), (100% - 1160px) / 2) auto; }
+.dong-gia { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 12px; }
+
+/* the head of the home page: two shells under the words */
+.mo-dau { overflow: hidden; padding-top: 30px; }
+.mo-dau h1 { font-size: clamp(43px, 13.6vw, 53px); }
+:lang(en) .mo-dau h1 { font-size: clamp(39px, 12.3vw, 48px); } /* its lines are longer */
+.mo-dau .loi { margin: 19px 0 23px; }
+.mo-dau .nut { width: 220px; }
+.vo { position: relative; height: min(82.3vw, 420px); margin-inline: calc(-1 * var(--le)); }
+.vo img { position: absolute; max-width: none; }
+.vo .oc { left: 28.7%; top: 3.6vw; width: min(77vw, 400px); }
+.vo .so { left: -11.8%; top: 23.1vw; width: min(52.8vw, 275px); }
+
+/* a dish in a row: the drawing on its brown tile, name, price */
+.mon-hang li { display: grid; grid-template-columns: clamp(74px, 23.6vw, 92px) 1fr auto; gap: clamp(10px, 3.6vw, 14px); align-items: center; padding: 11px 0; }
+.mon-hang li + li { border-top: 1px solid var(--mau-ke); }
+.o-hinh { display: grid; place-items: center; height: 80px; border-radius: 14px; background: var(--nau-dem); }
+.o-hinh img { width: 74px; height: 66px; object-fit: contain; }
+.mon-hang-3 li { grid-template-columns: 78px 1fr auto; gap: 12px; }
+.mon-hang-3 .o-hinh { height: 70px; }
+.mon-hang-3 .o-hinh img { width: 60px; height: 58px; }
+.mon-hang .ten { font-weight: 700; font-size: clamp(16px, 4.62vw, 18px); line-height: 1.3; }
+.mon-hang .ten small { display: block; font-weight: 400; font-size: 15px; color: var(--phu); }
+
+/* ---------- the board of dots ---------- */
+.bang { --h: clamp(34.5px, 10.77vw, 42px); }
+.bang .khoa { margin-bottom: 12px; }
+/* a little stays free at the right for the last slanted word */
+.bang-dom { border-collapse: collapse; table-layout: fixed; width: calc(100% - .34 * var(--h)); }
+:lang(en) .bang-dom { width: calc(100% - .52 * var(--h)); }
+.bang-dom .c-ten { width: 37.6%; }
+:lang(en) .bang-dom .c-ten { width: 41%; } /* "Blood cockles" */
+.bang-dom th, .bang-dom td { font-weight: 400; text-align: center; vertical-align: middle; }
+.bang-dom .goc { text-align: left; vertical-align: bottom; padding: 0 0 calc(.5 * var(--h)); white-space: nowrap; }
+.bang-dom .goc .the-mau { margin-bottom: 9px; }
+.bang-dom thead th { position: relative; height: calc(3.16 * var(--h)); padding-bottom: calc(.2 * var(--h)); vertical-align: bottom; color: var(--cam-chin); }
+.bang-dom thead .bt { width: calc(.55 * var(--h)); height: calc(.55 * var(--h)); margin: 0 auto; }
+/* the word starts at the icon and rises, so that nobody has to turn the phone */
+.bang-dom thead span { position: absolute; left: calc(50% + .1 * var(--h)); bottom: calc(.9 * var(--h)); transform-origin: 0 100%; transform: rotate(-62deg); font-weight: 600; font-size: max(12px, .336 * var(--h)); line-height: 1; white-space: nowrap; }
+.bang-dom thead b { font-weight: 600; }
+.bang-dom .nhom th { height: calc(1.02 * var(--h)); padding: 0 0 calc(.06 * var(--h)) calc(.5 * var(--h)); vertical-align: bottom; text-align: left; font: 800 calc(.56 * var(--h))/1 var(--tit); color: var(--cam-lua); }
+.bang-dom tbody:first-of-type .nhom th { height: calc(.6 * var(--h)); }
+.bang-dom .ten a { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: max(46px, 1.26 * var(--h)); padding-left: calc(.5 * var(--h)); text-align: left; text-decoration: none; }
+.bang-dom .ten img, .bang-dom .ten small[lang] { display: none; }
+.bang-dom .chu { font-weight: 700; font-size: max(13.5px, .39 * var(--h)); line-height: 1.15; white-space: nowrap; }
+.bang-dom .gia { font-size: calc(.44 * var(--h)); line-height: 1.05; }
+.bang-dom .gia small { font-size: calc(.333 * var(--h)); }
+.bang-dom .den.sang { position: absolute; left: calc(.08 * var(--h)); top: 50%; width: 10px; height: 10px; margin: -5px 0 0; }
+.bang-dom a:hover .chu { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- "Sắp mở": seven lamps, or the hours once the shop is open ---------- */
+.bay-den { display: flex; justify-content: space-between; max-width: 353px; margin: 20px 0 20px 6px; }
+.bay-den i { width: 26px; height: 26px; border-radius: 50%; background: #3a251c; }
+.nen-nau .bay-den i { background: var(--nau-chim); }
+.bay-den i.sang { background: var(--vang-den); box-shadow: 0 0 0 9px var(--quang); }
+.loi-den { font-size: 18px; font-weight: 600; }
+.mo-cua .nho { margin-top: 12px; }
+.gio { width: 100%; max-width: 460px; margin-top: 18px; border-collapse: collapse; font-size: 17px; }
+.gio caption { text-align: left; font-weight: 600; color: var(--mau-gia); padding-bottom: 6px; }
+.gio th, .gio td { padding: 10px 0; border-top: 1px solid var(--mau-ke); text-align: left; font-weight: 400; }
+.gio td { width: 1%; padding-left: 14px; font-weight: 700; white-space: nowrap; }
+
+/* ---------- the menu page: every dish, large ---------- */
+.nen-tham h3 { margin: 32px 0 10px; }
+.sach-hinh { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+.sach-hinh li, .mon-hang li, .phan section[id] { scroll-margin-top: 16px; }
+.sach-hinh img { width: 148px; height: 132px; object-fit: contain; object-position: 0 60%; margin-bottom: 8px; max-width: 100%; }
+.sach-hinh h4 { font-weight: 700; font-size: 17px; line-height: 1.25; }
+.sach-hinh h4 small { display: block; font-weight: 400; font-size: 14px; color: var(--phu); }
+.sach-hinh .gia { display: block; margin-top: 3px; }
+.cach { margin-top: 6px; font-size: 14px; line-height: 1.3; }
+.cach li { display: flex; align-items: center; gap: 9px; padding: 3px 0; }
+.cach li::before { content: ""; flex: none; width: 8px; height: 8px; margin: 0 4px 0 5px; border-radius: 50%; background: var(--kem-muoi); }
+.cach .hay { font-weight: 600; }
+.cach .hay::before { width: 10px; height: 10px; margin: 0 3px 0 4px; background: var(--vang-den); box-shadow: 0 0 0 3.5px var(--quang); }
+.nen-tham section + .nho { margin-top: 30px; }
+.nen-tham .khoa .the-mau { margin-left: auto; }
+.hai-cot { display: grid; gap: 30px; }
+.di-ung { display: flex; gap: 14px; align-self: start; padding: 20px 18px; border-radius: 16px; background: var(--cam-suong); }
+.di-ung .bt { width: 40px; height: 40px; color: var(--cam-chay); }
+.di-ung h2 { font-weight: 700; font-size: 18px; }
+
+/* sold by weight: said once, beside the dishes it is about */
+.can { display: flex; align-items: center; gap: 14px; grid-column: 1 / -1; padding: 16px; border-radius: 16px; background: #2f1f18; font-weight: 600; }
+.can .bt { width: 40px; height: 40px; }
+
+/* ---------- about: three steps, eight ways ---------- */
+.co-xoan { display: grid; gap: 34px; }
+.co-xoan h1 + .loi { margin-top: 20px; }
+.loi + .loi, .loi p + p { margin-top: 14px; }
+/* the logo's own spiral: whole, on plain brown, never recoloured */
+.xoan { width: min(58vw, 240px); justify-self: center; }
+.buoc { display: grid; gap: 26px; margin-top: 6px; }
+.buoc img { width: 100%; margin-bottom: 14px; }
+.buoc p { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; line-height: 1.3; }
+.so-buoc { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--nau-dem); color: var(--cam-lua); font: 700 19px/1 var(--than); }
+.nen-kem .buoc + .nho, .nen-kem p + .buoc { margin-top: 20px; }
+.tam-cach { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 8px; font-weight: 700; font-size: clamp(12px, 3.6vw, 14px); line-height: 1.2; text-align: center; }
+.tam-cach .bt { width: 50px; height: 50px; margin: 0 auto 8px; }
+
+/* ---------- facts and long text ---------- */
+.su-that { margin: 6px 0 20px; font-size: 17px; }
+.su-that div { padding: 12px 0; border-top: 1px solid var(--mau-ke); }
+.su-that dt { font-weight: 600; font-size: 15px; color: var(--mau-gia); }
+.su-that dd { overflow-wrap: break-word; }
+a[href^="tel:"] { white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; }
+.su-that dd a { display: inline-block; padding: 10px 0; min-height: 44px; }
+.chu-dai p { margin-top: 12px; font-size: 17px; }
+.chu-dai > div { scroll-margin-top: 16px; }
+.nut-hang { margin: 26px 0 18px; }
+
+/* ---------- footer ---------- */
+.site-footer { border-top: 1px solid var(--mau-ke); padding: 30px 0 34px; }
+.foot { display: grid; gap: 14px; }
+.legal { display: grid; gap: 3px; font-size: 14px; color: var(--phu); }
+.nho a[lang], .nho a[hreflang] { white-space: nowrap; }
+.foot-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--phu); }
+
+/* the floating contact button (only once the shop has given a channel) */
+.fab { position: fixed; right: 16px; bottom: 16px; z-index: 4; color: var(--nau-dem); }
+.fab summary { list-style: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--kem-muoi); box-shadow: 0 0 0 3px var(--nau-dem); cursor: pointer; }
+.fab summary::-webkit-details-marker { display: none; }
+.fab svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fab ul { position: absolute; right: 0; bottom: 70px; min-width: 200px; padding: 8px; border-radius: 16px; background: var(--kem-muoi); box-shadow: 0 0 0 3px var(--nau-dem); }
+.fab ul a { display: flex; align-items: center; min-height: 48px; padding: 0 14px; font-weight: 700; text-decoration: none; }
+
+/* ---------- from 700 px: tablets, a phone held sideways ---------- */
+@media (min-width: 700px) {
+  :root { --le: 32px; }
+  .phan { padding: 56px 0 52px; }
+  .phan.dau { padding-top: 30px; }
+  .tieu-de { font-size: 56px; margin-left: -3px; }
+  .tieu-de.vua { font-size: 30px; }
+  .tieu-de.rat-to { font-size: 96px; }
+  .loi { font-size: 19px; }
+  .day-den { height: 32px; background-size: 170px auto; }
+  .bar { padding: 46px 0 14px; }
+
+  .mo-dau { padding-top: 26px; }
+  .mo-dau .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; min-height: 450px; }
+  .mo-dau h1 { font-size: clamp(50px, 7.2vw, 74px); }
+  :lang(en) .mo-dau h1 { font-size: clamp(44px, 6.3vw, 64px); }
+  .mo-dau .loi-mo { padding-bottom: 44px; align-self: center; position: relative; z-index: 1; }
+  .vo { height: 100%; margin: 0; min-height: 420px; }
+  .vo .oc { left: auto; right: -34px; top: auto; bottom: 8px; width: min(47vw, 440px); }
+  .vo .so { left: auto; right: min(29vw, 280px); top: auto; bottom: 6px; width: min(27vw, 260px); }
+
+  .mon-hang { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .mon-hang li:nth-child(2) { border-top: 0; }
+  .mon-hang-3, .mon-hang-1 { grid-template-columns: 1fr; }
+  .mon-hang-3 li:nth-child(2) { border-top: 1px solid var(--mau-ke); }
+
+  .bang { --h: 50px; }
+  .o { width: 9px; height: 9px; }
+  .o.kem { width: 14px; height: 14px; }
+  .o.vang { width: 19px; height: 19px; box-shadow: 0 0 0 7px var(--quang); }
+
+  .sach-hinh { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 22px; }
+  .hai-cot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+  .co-xoan { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 40px; }
+  .xoan { width: 100%; max-width: 380px; justify-self: end; }
+  .wrap > .su-that { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .buoc { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .foot { grid-template-columns: auto 1fr; align-items: center; gap: 20px 40px; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 0 28px; justify-self: end; justify-content: flex-end; }
+  .legal { grid-column: 1; grid-row: 2; }
 }
 
-/* the floating contact button (only when the shop has given a channel) */
-.fab {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 30;
-}
-.fab summary {
-  list-style: none;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--inverse);
-  color: var(--inverse-ink);
-  box-shadow: 0 0 0 3px var(--vang), 0 10px 24px rgb(10 26 48 / 0.3);
-  cursor: pointer;
-}
-.fab summary::-webkit-details-marker {
-  display: none;
-}
-.fab ul {
-  position: absolute;
-  right: 0;
-  bottom: 74px;
-  min-width: 210px;
-  background: var(--surface-raised);
-  border: 2px solid var(--line);
-  border-radius: 16px;
-  padding: 8px;
-  box-shadow: 0 14px 30px rgb(10 26 48 / 0.22);
-}
-.fab a {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 14px;
-  border-radius: 10px;
-  font-weight: 700;
-  text-decoration: none;
-}
-.fab a:hover {
-  background: var(--tone-2-soft);
+/* the eight ways need the whole width of a tablet */
+@media (min-width: 700px) and (max-width: 1023px) { .nen-cam .hai-cot { grid-template-columns: 1fr; } }
+
+/* ---------- from 1024 px: the links in one row, the whole board ---------- */
+@media (min-width: 1024px) {
+  .phan { padding: 84px 0 80px; }
+  .phan.dau { padding-top: 44px; }
+  .tieu-de { font-size: 72px; }
+  .tieu-de.vua { font-size: 34px; }
+  .tieu-de.rat-to { font-size: 128px; }
+  .phan h2.tieu-de:not(.vua) { margin-bottom: 26px; }
+  .nhan { font-size: 17px; }
+  .loi { font-size: 21px; }
+  .nho { font-size: 15px; }
+  .day-den { height: 43px; background-size: 227px auto; }
+
+  .bar { padding: 58px 0 16px; gap: 28px; }
+  .menu-btn { display: none; }
+  .nav-panel { display: flex; align-items: center; justify-content: flex-end; gap: 26px; position: static; flex: 1; padding: 0; background: none; }
+  .nav-panel nav ul { display: flex; gap: 26px; }
+  .nav-panel nav a { justify-content: center; min-width: 44px; min-height: 44px; font-size: 16px; border-bottom: 3px solid transparent; border-top: 3px solid transparent; white-space: nowrap; }
+  .nav-panel nav a:hover { border-bottom-color: var(--mau-ke); }
+  .nav-panel nav a[aria-current] { color: inherit; border-bottom-color: var(--cam-lua); }
+  .tools { flex-wrap: nowrap; margin: 0; }
+  .search-panel { max-height: 70vh; }
+
+  .mo-dau .wrap { grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); min-height: 610px; }
+  .mo-dau h1 { font-size: clamp(68px, 6.4vw, 92px); }
+  :lang(en) .mo-dau h1 { font-size: clamp(60px, 5.6vw, 80px); }
+  .mo-dau .loi { margin: 28px 0 30px; }
+  .mo-dau .loi-mo { padding-bottom: 60px; }
+  .vo { min-height: 600px; }
+  .vo .oc { right: -40px; bottom: 6px; width: min(44vw, 620px); }
+  .vo .so { right: min(28.5vw, 410px); bottom: 2px; width: min(23.500vw, 330px); }
+
+  /* four to try, side by side, their tiles large */
+  .mon-hang-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
+  .mon-hang-4 > li { grid-template-columns: 1fr; gap: 0; padding: 0; align-content: start; }
+  .mon-hang-4 > li + li { border-top: 0; }
+  .mon-hang-4 .o-hinh { height: 220px; border-radius: 20px; margin-bottom: 16px; }
+  .mon-hang-4 .o-hinh img { width: 200px; height: 180px; }
+  .mon-hang-4 .ten { font-size: 21px; }
+  .mon-hang-4 .ten small { font-size: 17px; }
+  .mon-hang-4 .gia { font-size: 28px; margin-top: 6px; }
+  .dong-gia { margin-top: 22px; }
+
+  /* the whole board, as on the shop's menu card: drawing, name and price in one line, the headline in its corner */
+  .bang { --h: 56px; }
+  .bang .wrap { position: relative; display: flex; flex-direction: column; }
+  .bang .tieu-de { position: absolute; z-index: 1; }
+  :lang(en) .bang .tieu-de { font-size: clamp(46px, 4.4vw, 60px); }
+  .bang .nhan + .tieu-de { top: 34px; font-size: clamp(50px, 5vw, 62px); }
+  .bang .khoa { order: 3; margin: 26px 0 0; }
+  .bang-dom, :lang(en) .bang-dom { width: 100%; }
+  .bang-dom .c-ten, :lang(en) .bang-dom .c-ten { width: 39%; }
+  .bang-dom .goc { height: 222px; padding-bottom: 26px; }
+  .bang-dom .goc .the-mau { float: left; margin: 0 14px 0 0; }
+  .bang-dom thead th { height: auto; padding: 0 2px 24px; vertical-align: bottom; }
+  .bang-dom thead .bt { width: 52px; height: 52px; color: var(--cam-lua); margin-bottom: 10px; }
+  .bang-dom thead span { position: static; display: block; min-height: 2.4em; transform: none; font-size: 15px; line-height: 1.2; }
+  :lang(en) .bang-dom thead span { font-size: clamp(12px, 1.1vw, 14px); }
+  .bang-dom thead b { display: block; }
+  .bang-dom .nhom th { height: 50px; padding: 0 0 6px 44px; font-size: 26px; }
+  .bang-dom tbody:first-of-type .nhom th { height: 30px; }
+  .bang-dom .ten a { flex-direction: row; align-items: center; justify-content: flex-start; gap: clamp(10px, 1.1vw, 16px); min-height: var(--h); padding: 0 clamp(20px, 2.4vw, 34px) 0 44px; }
+  .bang-dom .ten img { display: block; flex: none; width: clamp(54px, 4.7vw, 68px); height: 50px; object-fit: contain; }
+  .bang-dom .ten small[lang] { display: block; font-weight: 400; font-size: 14px; color: var(--phu); }
+  .bang-dom .chu { font-size: clamp(18px, 1.46vw, 21px); }
+  .bang-dom .gia { font-size: 27px; margin-left: auto; }
+  .bang-dom .gia small { font-size: 15px; }
+  .bang-dom .den.sang { left: 10px; width: 18px; height: 18px; margin-top: -9px; }
+  .bang-dom tbody tr:not(.nhom):hover { background: rgb(255 248 239 / .04); }
+  .o { width: 12px; height: 12px; }
+  .o.kem { width: 18px; height: 18px; }
+  .o.vang { width: 26px; height: 26px; box-shadow: 0 0 0 9px var(--quang); }
+  .khoa .o { margin: 9px 0; }
+  .khoa .o.vang { margin-left: 9px; width: 20px; height: 20px; box-shadow: 0 0 0 7px var(--quang); }
+  .khoa .o.kem { width: 15px; height: 15px; }
+
+  .mo-cua > div { display: grid; grid-template-columns: minmax(0, auto) minmax(400px, 1fr); gap: 70px; align-items: center; }
+  .co-xoan .mo-cua > div { display: block; }
+  .bay-den { max-width: 442px; margin: 0 0 28px 10px; }
+  .co-xoan .bay-den { margin-top: 34px; }
+  .bay-den i { width: 34px; height: 34px; }
+  .bay-den i.sang { box-shadow: 0 0 0 12px var(--quang); }
+  .loi-den { font-size: 24px; }
+
+  .nen-tham h3 { margin: 48px 0 18px; }
+  .sach-hinh { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 40px 20px; }
+  .sach-hinh img { width: 190px; height: 170px; }
+  .sach-hinh h4 { font-size: 19px; }
+  .sach-hinh .gia { font-size: 25px; }
+  .cach { font-size: 15px; }
+  .can { grid-column: span 2; align-self: center; padding: 26px 28px; font-size: 19px; }
+  .hai-cot { gap: 80px; }
+  .di-ung { padding: 30px 28px; margin-top: 92px; }
+  .di-ung h2 { font-size: 21px; }
+  .buoc { gap: 40px; }
+  .buoc p { font-size: 21px; }
+  .tam-cach { font-size: 16px; gap: 34px 14px; }
+  .tam-cach .bt { width: 68px; height: 68px; }
+  .xoan { max-width: 440px; }
+  .site-footer { padding: 44px 0; }
+  img.logo { width: 320px; }
+  .foot-links a { font-size: 15px; }
 }
 
-/* hero: Nâu Đêm at every hour, under a string of lamps, with the spiral of the logo on the right */
-.hero {
-  position: relative;
-  background-color: var(--hero);
-  background-image: url("art/day-den.svg");
-  background-repeat: repeat-x;
-  background-position: center top;
-  background-size: 1200px 56px;
-  color: var(--hero-ink);
-  padding: 84px 0 76px;
-}
-/* the concept's repeat pattern (spirals, waves, lamp dots), faint, and fading out towards the words so they stay easy to read */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 60px 0 0;
-  background: url("art/hoa-tiet.svg") 0 0 / 132px 120px;
-  -webkit-mask-image: linear-gradient(100deg, transparent 40%, #000 72%);
-  mask-image: linear-gradient(100deg, transparent 40%, #000 72%);
-  pointer-events: none;
-}
-.hero .wrap {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 48px;
-  align-items: center;
-}
-.hero .wrap > * {
-  min-width: 0;
-}
-.kick {
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  font-weight: 800;
-  color: var(--vang);
-}
-.hero h1 {
-  font-size: 54px;
-  line-height: 1.05;
-  font-weight: 800;
-  margin: 14px 0 16px;
-  letter-spacing: -0.01em;
-  /* lines of even length, so no word is left alone on the last one */
-  text-wrap: balance;
-}
-.hero h1 em {
-  font-style: normal;
-  color: var(--cam-lua);
-}
-.hero .lead {
-  font-size: 18px;
-  color: #eadcd0;
-  max-width: 560px;
-}
-.cta {
-  display: flex;
-  gap: 12px;
-  margin-top: 26px;
-  flex-wrap: wrap;
-}
-.hero .btn.line {
-  color: var(--hero-ink);
-}
-/* the "open now" pill. p.open, not .open: the header's menu panel takes the class "open" too while it is unfolded,
-   and must not pick up the pill's border, rounding and padding */
-p.open {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: 22px;
-  font-size: 15px;
-  background: rgba(255, 201, 60, 0.12);
-  border: 1px solid rgba(255, 201, 60, 0.45);
-  padding: 6px 14px;
-  border-radius: 999px;
-}
-p.open[hidden] {
-  display: none;
-}
-/* flex: none keeps the dot round and beside the words when they need two lines */
-p.open .dot {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--vang);
-  box-shadow: 0 0 0 3px rgba(255, 201, 60, 0.3);
-}
-p.open.is-closed .dot {
-  background: var(--cam-chin);
-  box-shadow: none;
-}
-.art {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-.art .spiral {
-  width: 330px;
-  max-width: 100%;
-  height: auto;
-}
-.ways-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-  margin-top: 16px;
-}
-.ways-strip li {
-  border: 1.5px solid rgba(255, 248, 239, 0.45);
-  /* the pattern behind the band does not run through the words */
-  background: var(--nau);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* sections */
-section.s {
-  padding: 64px 0;
-}
-.s h2 {
-  font-size: 34px;
-  font-weight: 800;
-  line-height: 1.1;
-}
-/* the guide's short wave under each section heading: Xanh Biển by day, Cam Chín in the evening */
-.s h2::after {
-  content: "";
-  display: block;
-  width: 64px;
-  height: 12px;
-  margin-top: 8px;
-  background: url("art/song.svg") no-repeat;
-}
-[data-theme="dark"] .s h2::after {
-  background-image: url("art/song-dem.svg");
-}
-.sub {
-  color: var(--ink-muted);
-  margin: 6px 0 26px;
-  font-size: 17px;
-}
-.card {
-  background: var(--surface-raised);
-  border: 2px solid var(--line);
-  border-radius: 18px;
-  padding: 24px;
-}
-
-/* dishes */
-/* minmax(0, 1fr): equal columns whatever the cards hold (1fr alone lets a long cooking way widen its column) */
-.sig {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-}
-.dish {
-  background: var(--surface-raised);
-  border: 2px solid var(--line);
-  border-radius: 20px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.dish .plate {
-  align-self: center;
-  width: 120px;
-  margin-bottom: 6px;
-}
-.dish h3 {
-  font-size: 19px;
-  line-height: 1.25;
-}
-.en {
-  color: var(--ink-muted);
-  font-size: 14px;
-  font-style: italic;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.chips li {
-  font-size: 13px;
-  font-weight: 600;
-  background: var(--tone-2-soft);
-  border-radius: 999px;
-  padding: 2px 10px;
-}
-.chips li.top::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--vang);
-  box-shadow: 0 0 0 1.5px var(--nau);
-  margin-right: 5px;
-  vertical-align: 1px;
-}
-.price {
-  font-weight: 800;
-  font-size: 19px;
-  color: var(--highlight);
-  font-variant-numeric: tabular-nums;
-  margin-top: auto;
-}
-/* the unit stays whole ("/ kg"): in a narrow card it drops under the number instead of breaking in two */
-.price small {
-  font-size: 13px;
-  color: var(--ink-muted);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* QR ordering */
-.qr {
-  background: var(--surface-sunken);
-}
-.qr .wrap {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 48px;
-  align-items: center;
-}
-.qr .wrap > * {
-  min-width: 0;
-}
-.steps {
-  display: grid;
-  gap: 14px;
-  margin-top: 20px;
-}
-.steps li {
-  display: grid;
-  grid-template-columns: 48px 1fr;
-  gap: 14px;
-  align-items: center;
-  background: var(--surface-raised);
-  border-radius: 16px;
-  padding: 12px 16px;
-  border: 2px solid var(--line);
-  font-size: 17px;
-}
-.steps .n {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--inverse);
-  color: var(--inverse-ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  font-weight: 800;
-}
-.steps li > span:last-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-weight: 700;
-}
-.steps small {
-  display: block;
-  color: var(--ink-muted);
-  font-size: 14px;
-  font-weight: 400;
-}
-.note {
-  margin-top: 18px;
-  font-size: 15px;
-  color: var(--ink-muted);
-}
-.tent-fig {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-}
-.tent {
-  background: var(--nau);
-  color: var(--kem);
-  border-radius: 20px;
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  width: 300px;
-  max-width: 100%;
-  box-shadow: 12px 12px 0 var(--cam-lua);
-}
-.tent .tb {
-  font-size: 15px;
-  letter-spacing: 0.16em;
-  font-weight: 800;
-}
-.tent .tb b {
-  font-size: 44px;
-  letter-spacing: 0;
-  margin-left: 6px;
-  color: var(--vang);
-}
-.tent .q {
-  background: #fff;
-  padding: 10px;
-  border-radius: 10px;
-}
-.tent .scan {
-  font-size: 22px;
-  font-weight: 800;
-}
-.tent-fig figcaption {
-  font-size: 14px;
-  color: var(--ink-muted);
-}
-
-/* hours, map, contact */
-.info {
-  display: grid;
-  grid-template-columns: 1fr 1.3fr;
-  gap: 28px;
-}
-.info.one {
-  grid-template-columns: 1fr;
-}
-.info + .contact {
-  margin-top: 28px;
-}
-.info h2 {
-  margin-bottom: 14px;
-}
-.hours {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 16px;
-}
-.hours th,
-.hours td {
-  padding: 10px 0;
-  border-bottom: 2px solid var(--line);
-  text-align: left;
-  font-weight: 400;
-}
-/* the times take just the room they need and never break; the day names get the rest */
-.hours td {
-  text-align: right;
-  font-weight: 700;
-  width: 1%;
-  padding-left: 12px;
-  white-space: nowrap;
-}
-/* the holiday note: one cell across the table, so a long note wraps under the rows instead of squeezing them */
-.hours .hol td {
-  width: auto;
-  padding-left: 0;
-  text-align: left;
-  font-weight: 400;
-  white-space: normal;
-}
-.addr {
-  font-size: 17px;
-  margin-top: 12px;
-}
-.map {
-  border-radius: 18px;
-  overflow: hidden;
-  border: 2px solid var(--line);
-  position: relative;
-  min-height: 300px;
-  background: var(--suong);
-}
-.map img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  position: absolute;
-  inset: 0;
-}
-.map .lbl {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  right: 16px;
-  width: fit-content;
-  background: #fff;
-  color: var(--nau);
-  border: 2px solid var(--nau);
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 14px;
-  font-weight: 700;
-}
-.contact {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-.contact-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.contact-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.contact-1 {
-  grid-template-columns: minmax(0, 360px);
-}
-#visit-title {
-  margin-bottom: 22px;
-}
-.contact .card {
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.contact .k {
-  color: var(--ink-muted);
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-weight: 700;
-}
-.contact .v {
-  font-size: 18px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-/* footer */
-.site-footer {
-  background: var(--nau);
-  color: var(--kem);
-  padding: 40px 0;
-  border-top: 6px solid var(--cam-lua);
-}
-.foot {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 18px 32px;
-  align-items: center;
-}
-.foot-brand img {
-  width: 300px;
-}
-.foot-brand p {
-  margin-top: 14px;
-  text-wrap: balance;
-  color: #e3d3c6;
-  font-size: 15px;
-}
-.foot-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  justify-content: flex-end;
-  font-weight: 700;
-}
-.foot-links a {
-  display: inline-block;
-  padding: 10px 0;
-}
-.legal {
-  grid-column: 1 / -1;
-  font-size: 14px;
-  color: #e3d3c6;
-  border-top: 1px solid rgba(255, 248, 239, 0.18);
-  padding-top: 16px;
-}
-
-/* inner pages */
-.page-h {
-  padding: 44px 0 20px;
-}
-.page-h h1 {
-  font-size: 44px;
-  font-weight: 800;
-  line-height: 1.1;
-}
-.page-h p {
-  color: var(--ink-muted);
-  font-size: 17px;
-  margin-top: 4px;
-}
-.menu-l {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 36px;
-  padding-bottom: 56px;
-}
-.menu-l > * {
-  min-width: 0;
-}
-.side ul {
-  position: sticky;
-  top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.side a {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-weight: 700;
-  text-decoration: none;
-  border: 2px solid var(--line);
-  white-space: nowrap;
-}
-.side a.on {
-  background: var(--inverse);
-  color: var(--inverse-ink);
-  border-color: var(--inverse);
-}
-.legend {
-  background: var(--tone-2-soft);
-  border-radius: 16px;
-  padding: 14px 16px;
-  font-size: 15px;
-  margin-bottom: 20px;
-}
-.cat {
-  scroll-margin-top: 16px;
-}
-.cat + .cat {
-  margin-top: 26px;
-}
-.cat h2 {
-  font-size: 24px;
-  font-weight: 800;
-  margin: 8px 0 6px;
-}
-.cat h2 .en {
-  font-size: 15px;
-  font-weight: 500;
-}
-.row {
-  display: grid;
-  grid-template-columns: 64px 1fr auto;
-  gap: 16px;
-  align-items: center;
-  padding: 14px 0;
-  border-bottom: 2px solid var(--line);
-}
-.row .plate {
-  width: 64px;
-}
-.row h3 {
-  font-size: 18px;
-}
-.row .chips {
-  margin-top: 6px;
-}
-.row .price {
-  margin: 0;
-  text-align: right;
-}
-.row .price small {
-  display: block;
-}
-.about {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 56px;
-  align-items: center;
-  padding: 56px 0;
-}
-.about-logo {
-  display: flex;
-  justify-content: center;
-}
-.about-logo img {
-  width: 300px;
-}
-.about h1 {
-  font-size: 44px;
-  font-weight: 800;
-}
-.about p {
-  font-size: 18px;
-  margin-top: 14px;
-}
-.vals {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  padding-bottom: 64px;
-}
-.vals-2 {
-  grid-template-columns: repeat(2, 1fr);
-}
-.vals .card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.vals .plate {
-  width: 72px;
-}
-.vals h2 {
-  font-size: 19px;
-}
-.find {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 28px;
-  padding-bottom: 64px;
-}
-/* no map to show yet: the shop's signboard stands beside the card */
-.find.sign {
-  grid-template-columns: 1fr 1.1fr;
-  align-items: start;
-}
-.find .card p.open {
-  margin: 0 0 16px;
-}
-.find .map.big {
-  min-height: 460px;
-}
-.find dl {
-  display: grid;
-  gap: 14px;
-}
-.find dt {
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--ink-muted);
-  font-weight: 700;
-}
-.find dd {
-  font-size: 18px;
-  font-weight: 700;
-}
-/* a time range ("16:00 – 23:30") and a phone number never break in two */
-.find dd .t,
-a[href^="tel:"] {
-  white-space: nowrap;
-}
-.find-note {
-  margin-top: 16px;
-  font-size: 15px;
-  color: var(--ink-muted);
-}
-.btns {
-  display: grid;
-  gap: 10px;
-  margin-top: 22px;
-}
-
-/* the menu's one-line price note */
-.menu-note {
-  font-size: 14px;
-  color: var(--ink-muted);
-}
-.page-h .menu-note {
-  font-size: 14px;
-  margin-top: 8px;
-}
-.sig-note {
-  margin-top: 16px;
-}
-
-/* a page whose facts are not given yet: one calm line beside the cream signboard, so it is never a blank band */
-.soon-box {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 28px;
-  align-items: stretch;
-  padding-bottom: 72px;
-}
-.soon {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  align-self: center;
-  background: var(--surface-sunken);
-  border: 2px solid var(--line);
-  border-radius: 18px;
-  padding: 24px;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-.soon img {
-  width: 72px;
-  flex: none;
-}
-.soon-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 4px;
-  font-size: 16px;
-  color: var(--accent);
-}
-.sign-box {
-  background: var(--surface-sunken);
-  color: var(--ink);
-  border-radius: 20px;
-  padding: 36px 28px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-}
-.sign-box .ways-strip {
-  margin-top: 4px;
-}
-.sign-box .ways-strip li {
-  background: transparent;
-  border-color: var(--line-strong);
-}
-.sign-box img {
-  width: 100%;
-  max-width: 440px;
-  height: auto;
-}
-.nf {
-  text-align: center;
-  padding: 64px 24px 80px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-.nf img {
-  width: 200px;
-}
-.nf h1 {
-  line-height: 1.15;
-  text-wrap: balance;
-  font-size: 40px;
-  font-weight: 800;
-}
-.nf .cta {
-  justify-content: center;
-}
-
-/* tablets and phones: the menu button instead of the row of links (the row needs a window about 860 px wide, and about
-   1000 px once the shop's directions button is there) */
-@media (max-width: 1023px) {
-  .bar {
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .js .search-btn {
-    order: 0;
-    margin-left: auto;
-  }
-  .js .menu-btn {
-    display: flex;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 2px solid var(--line-strong);
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    color: var(--ink);
-    cursor: pointer;
-  }
-  .bars,
-  .bars::before,
-  .bars::after {
-    display: block;
-    width: 20px;
-    height: 3px;
-    border-radius: 2px;
-    background: currentColor;
-  }
-  .bars {
-    position: relative;
-  }
-  .bars::before,
-  .bars::after {
-    content: "";
-    position: absolute;
-    left: 0;
-  }
-  .bars::before {
-    top: -7px;
-  }
-  .bars::after {
-    top: 7px;
-  }
-  .nav-panel {
-    flex-basis: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding-bottom: 16px;
-  }
-  .js .nav-panel:not(.open) {
-    display: none;
-  }
-  .nav-panel ul {
-    flex-direction: column;
-    gap: 0;
-    font-size: 17px;
-  }
-  .nav-panel ul a {
-    display: block;
-    padding: 12px 0;
-    border-bottom: 2px solid var(--line);
-  }
-  .nav-panel ul a[aria-current="page"] {
-    border-color: var(--tone-2);
-  }
-  .r {
-    margin-left: 0;
-    justify-content: space-between;
-  }
-  /* contact cards two a row: four leave too little room for a link such as facebook.com/… */
-  .contact,
-  .contact-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* narrow tablets: the must-try dishes two a row (four leave no room for a cooking way on one line), the hours above
-   the map (side by side the day names break into three lines), the footer stacked */
-@media (max-width: 900px) {
-  .hero h1 {
-    font-size: 46px;
-  }
-  .sig {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .info {
-    grid-template-columns: 1fr;
-  }
-  /* the find page: the map (or the signboard) above or below the facts: beside it the card is too narrow for a line of hours */
-  .find,
-  .find.sign {
-    grid-template-columns: 1fr;
-  }
-  .find .map.big {
-    min-height: 300px;
-  }
-  .foot {
-    grid-template-columns: 1fr;
-  }
-  .foot-links {
-    justify-content: flex-start;
-  }
-}
-
-/* phones */
-@media (max-width: 700px) {
-  .bar {
-    min-height: 64px;
-  }
-  .logo img {
-    width: 200px;
-  }
-  .search-panel {
-    position: fixed;
-    top: 64px;
-    bottom: 0;
-    max-height: none;
-    z-index: 20;
-    box-shadow: none;
-  }
-  .hero {
-    padding: 56px 0 40px;
-    background-size: 720px 34px;
-  }
-  .hero .wrap {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  .hero .art {
-    order: -1;
-  }
-  .art .spiral {
-    width: 190px;
-  }
-  .hero::before {
-    inset: 38px 0 0;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 20%, transparent 40%);
-    mask-image: linear-gradient(to bottom, #000 0, #000 20%, transparent 40%);
-  }
-  .hero h1 {
-    font-size: 36px;
-  }
-  .hero .lead {
-    font-size: 16px;
-  }
-  .hero .cta .btn {
-    flex: 1;
-  }
-  section.s {
-    padding: 40px 0;
-  }
-  .s h2 {
-    font-size: 26px;
-  }
-  .sig {
-    gap: 10px;
-  }
-  .dish {
-    padding: 12px;
-  }
-  .chips li {
-    padding: 2px 8px;
-  }
-  .dish .plate {
-    width: 88px;
-  }
-  .dish h3 {
-    font-size: 16px;
-  }
-  .contact,
-  .contact-3,
-  .contact-2 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .qr .wrap,
-  .about,
-  .find,
-  .soon-box,
-  .vals-2 {
-    grid-template-columns: 1fr;
-  }
-  .soon-box {
-    gap: 16px;
-    padding-bottom: 44px;
-  }
-  .soon {
-    font-size: 17px;
-    padding: 18px;
-  }
-  .soon img {
-    width: 56px;
-  }
-  .sign-box {
-    padding: 24px 16px;
-  }
-  .menu-l {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .side {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--surface);
-    padding: 8px 0;
-    margin: 0 -24px;
-    padding-left: 24px;
-    overflow-x: auto;
-  }
-  /* as wide as its links, so the strip scrolls a little past the last one instead of ending on the window's edge */
-  .side ul {
-    position: static;
-    flex-direction: row;
-    width: max-content;
-    padding-right: 24px;
-  }
-  .side li {
-    flex: none;
-  }
-  /* a group that is jumped to stops below the strip of group links, which stays at the top of the window */
-  .cat {
-    scroll-margin-top: 76px;
-  }
-  .page-h h1,
-  .about h1 {
-    font-size: 32px;
-  }
-  .about {
-    gap: 24px;
-    padding: 32px 0;
-  }
-  .about-logo img {
-    width: 220px;
-  }
-  .vals {
-    grid-template-columns: 1fr;
-  }
-  .row {
-    grid-template-columns: 56px 1fr auto;
-    gap: 10px;
-  }
-  .row .plate {
-    width: 56px;
-  }
-  .fab ul {
-    bottom: 72px;
-  }
-}
-/* most phones: the four footer links do not fit on one row; two rows of two instead of three and a lone one */
-@media (max-width: 420px) {
-  .foot-links {
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    gap: 0 28px;
-  }
-}
-@media (max-width: 380px) {
-  .wrap {
-    padding: 0 16px;
-  }
-  .side {
-    margin: 0 -16px;
-    padding-left: 16px;
-  }
-  .side ul {
-    padding-right: 16px;
-  }
-  /* the line above the heading keeps to one line down to 320 px */
-  .kick {
-    font-size: 12px;
-    letter-spacing: 0.14em;
-  }
-  .hero h1 {
-    font-size: 31px;
-  }
-  .s h2,
-  .sub,
-  .page-h h1 {
-    overflow-wrap: anywhere;
-  }
-  .dish {
-    padding: 10px;
-  }
-  .steps li {
-    grid-template-columns: 44px 1fr;
-    gap: 10px;
-    padding: 10px 12px;
-  }
-  .tent {
-    padding: 16px;
-  }
-  .row {
-    grid-template-columns: 48px 1fr;
-  }
-  .row .plate {
-    width: 48px;
-  }
-  .logo img {
-    width: 176px;
-  }
-  .bar {
-    gap: 8px;
-  }
-  .row .price {
-    grid-column: 2;
-    text-align: left;
-  }
-  .row .price small {
-    display: inline;
-  }
-}
-/* big screens: the whole page grows in steps, so it does not sit small in the middle of a wide monitor
-   (zoom on the blocks, not on body, so body's min-height: 100vh is never scaled) */
+/* ---------- big screens: the whole page grows by steps instead of sitting small in the middle ---------- */
 @media (min-width: 1600px) {
-  :root {
-    --z: 1.12;
-  }
-  .site-header,
-  body > main,
-  .site-footer,
-  .fab {
-    zoom: var(--z);
-  }
-  /* 75vh is a share of the real window: taken back by the zoom so the panel never ends below the window */
-  .search-panel {
-    max-height: calc(75vh / var(--z));
-  }
+  :root { --z: 1.12; }
+  .site-header, main, .site-footer, .fab { zoom: var(--z); }
+  .search-panel { max-height: calc(70vh / var(--z)); }
 }
-@media (min-width: 1920px) {
-  :root {
-    --z: 1.25;
-  }
-}
-@media (min-width: 2400px) {
-  :root {
-    --z: 1.4;
-  }
-}
-@media (min-width: 3200px) {
-  :root {
-    --z: 1.75;
-  }
-}
-@media (min-width: 3600px) {
-  :root {
-    --z: 2;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-}
+@media (min-width: 1920px) { :root { --z: 1.25; } }
+@media (min-width: 2400px) { :root { --z: 1.4; } }
+@media (min-width: 3200px) { :root { --z: 1.75; } }
+@media (min-width: 3600px) { :root { --z: 2; } }

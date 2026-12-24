@@ -1,0 +1,3 @@
+/* Loaded only when scripts are off: the links are simply shown, and there is no dead button. */
+.menu-btn, .search-btn { display: none; }
+.nav-panel { display: flex; }

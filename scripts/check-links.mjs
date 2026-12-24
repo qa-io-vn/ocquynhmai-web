@@ -6,6 +6,7 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PAGES } from '../src/templates/lib.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.resolve(process.argv[2] || path.join(root, 'dist'));
@@ -60,7 +61,8 @@ async function check(ref, fromFile, what, baseHref = false) {
 
 const files = (await readdir(dist, { recursive: true })).map((f) => f.split(path.sep).join('/'));
 const htmlFiles = files.filter((f) => f.endsWith('.html'));
-if (htmlFiles.length !== 9) problems.push(`expected 9 html pages (4 Vietnamese, 4 English, 404), found ${htmlFiles.length}`);
+const wanted = PAGES.length * 2 + 1; // every page in two languages, and the 404
+if (htmlFiles.length !== wanted) problems.push(`expected ${wanted} html pages, found ${htmlFiles.length}`);
 
 for (const f of htmlFiles) {
   const file = path.join(dist, f);
@@ -102,6 +104,11 @@ for (const f of files.filter((x) => x.endsWith('.css'))) {
   const file = path.join(dist, f);
   const css = await readFile(file, 'utf8');
   for (const m of css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) await check(m[1], file, 'css url()');
+}
+
+for (const f of files.filter((x) => x.endsWith('.js'))) {
+  const file = path.join(dist, f);
+  for (const m of (await readFile(file, 'utf8')).matchAll(/^import .* from '([^']+)';$/gm)) await check(m[1], file, 'import');
 }
 
 const sm = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');

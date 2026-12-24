@@ -1,35 +1,34 @@
-// Full-page screenshots for a visual check: node scripts/screenshots.mjs <out folder>   (run "pnpm build" first)
-// Home, menu and find-us at 360 px and 1440 px (SHOT_WIDTHS=phone,desktop) in the day theme, and the home page in the evening theme.
+// Full-page screenshots for a visual check (run "pnpm build" first).
+// usage: node scripts/screenshots.mjs <out folder> [page:width ...]        e.g. home:390 menu:1440 en-home:390
+// Without a list: every page at 390 px (twice as sharp) and 1440 px. Animations are over and every picture is loaded.
 import { chromium } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { startServer, PREFIX } from './serve.mjs';
+import { PAGES } from '../src/templates/lib.mjs';
 
-const out = path.resolve(process.argv[2] || 'test-results/shots');
-const pages = (process.env.SHOT_PAGES || 'index.html,thuc-don.html,tim-quan.html').split(',');
-const [PHONE, DESK] = (process.env.SHOT_WIDTHS || '360,1440').split(',').map(Number);
-const DAY = new Date('2026-12-04T10:00:00+07:00');
-const NIGHT = new Date('2026-12-04T20:00:00+07:00');
-const PORT = 4179;
+const [out = 'test-results/shots', ...list] = process.argv.slice(2);
+const NAMES = { home: 'home', menu: 'thuc-don', about: 've-quan', find: 'cua-hang', info: 'thong-tin' };
+const FILES = { 404: '404.html' };
+for (const p of PAGES) Object.assign(FILES, { [NAMES[p.key]]: p.vi, [`en-${p.key}`]: p.en });
+const wanted = list.length ? list : [...Object.values(NAMES), '404'].flatMap((n) => [`${n}:390`, `${n}:1440`]);
 
 await mkdir(out, { recursive: true });
-const server = await startServer(PORT);
+const server = await startServer(4174);
 const browser = await chromium.launch();
-const shots = [
-  ...pages.flatMap((p) => [[p, PHONE, DAY], [p, DESK, DAY]]),
-  ['index.html', PHONE, NIGHT],
-  ['index.html', DESK, NIGHT],
-];
-for (const [p, width, when] of shots) {
-  const ctx = await browser.newContext({ viewport: { width, height: 900 }, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
+for (const w of wanted) {
+  const [name, width] = w.split(':');
+  const ctx = await browser.newContext({ viewport: { width: Number(width), height: Number(width) < 700 ? 844 : 900 }, deviceScaleFactor: Number(width) < 700 ? 2 : 1, locale: 'vi-VN', reducedMotion: 'reduce' });
   const page = await ctx.newPage();
-  await page.clock.setFixedTime(when);
-  await page.goto(`http://localhost:${PORT}${PREFIX}${p}`);
-  await page.waitForLoadState('networkidle');
-  const name = `${p.replace(/\//g, '-').replace('.html', '')}-${width}${when === NIGHT ? '-evening' : ''}.png`;
-  await page.screenshot({ path: path.join(out, name), fullPage: true });
+  await page.goto(`http://localhost:4174${PREFIX}${FILES[name]}`);
+  await page.evaluate(async () => {
+    for (const i of document.images) i.loading = 'eager';
+    await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+    await document.fonts.ready;
+  });
+  await page.screenshot({ path: path.join(out, `${name}-${width}.png`), fullPage: true });
   await ctx.close();
 }
 await browser.close();
 server.close();
-console.log(`screenshots in ${out}`);
+console.log(`${wanted.length} screenshots in ${out}`);

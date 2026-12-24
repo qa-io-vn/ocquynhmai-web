@@ -19,16 +19,17 @@ test.describe('axe-core: no violations at all (WCAG 2.2 AA + best practice)', ()
         await clean(page);
       });
     }
-    test(`a shop with every fact, before and after its opening day, at ${width} px`, async ({ page, filled }) => {
-      await page.setViewportSize({ width, height: 900 });
-      for (const when of [shopTime(-3, '20:00'), shopTime(1, '20:00')]) {
-        await page.clock.setFixedTime(when);
-        for (const p of PAGES.filter((x) => ['home', 'find', 'info', 'about'].includes(x.key))) {
+    // the pages that change with the facts, before and after the opening day
+    for (const p of PAGES.filter((x) => x.key !== 'menu')) {
+      test(`a shop with every fact: ${p.file} at ${width} px`, async ({ page, filled }) => {
+        await page.setViewportSize({ width, height: 900 });
+        for (const when of [shopTime(-3, '20:00'), shopTime(1, '20:00')]) {
+          await page.clock.setFixedTime(when);
           await page.goto(filled + p.file);
           await clean(page);
         }
-      }
-    });
+      });
+    }
   }
   test('the open phone menu, and the open search with results', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });

@@ -27,6 +27,22 @@ test.describe('phone menu (state transitions: closed -> open -> closed)', () => 
     await expect(page.locator('.menu-btn')).toBeFocused();
     await expect(page.locator('.menu-btn')).toHaveAccessibleName('Open menu');
   });
+  // regression: the menu opened over an open search, both panels lay on top of each other and both buttons said "open"
+  test('the menu and the search never stay open together', async ({ page }) => {
+    await page.goto('thuc-don.html');
+    const state = () => page.evaluate(() => ({ menu: document.querySelector('.menu-btn').getAttribute('aria-expanded'), search: document.querySelector('.search-btn').getAttribute('aria-expanded'), searchShown: !document.querySelector('#dish-search').hidden, navShown: document.querySelector('#site-nav').getBoundingClientRect().height > 0 }));
+    await page.locator('.menu-btn').click();
+    await page.locator('.search-btn').click();
+    await page.locator('#dish-q').fill('oc');
+    expect(await state()).toEqual({ menu: 'false', search: 'true', searchShown: true, navShown: false });
+    await page.locator('.menu-btn').click();
+    expect(await state()).toEqual({ menu: 'true', search: 'false', searchShown: false, navShown: true });
+    await page.locator('.search-btn').click();
+    expect(await state()).toEqual({ menu: 'false', search: 'true', searchShown: true, navShown: false });
+    await page.keyboard.press('Escape');
+    expect(await state()).toEqual({ menu: 'false', search: 'false', searchShown: false, navShown: false });
+    await expect(page.locator('.menu-btn'), 'the search button is hidden in the closed menu: the menu button gets the focus').toBeFocused();
+  });
   test('a link in the menu leads to its page', async ({ page }) => {
     await page.goto('index.html');
     await page.locator('.menu-btn').click();
@@ -44,6 +60,43 @@ test.describe('phone menu (state transitions: closed -> open -> closed)', () => 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     await ctx.close();
   });
+  // regression: with scripts off the list floated over the first lines of every page (the title of the page was hidden under it)
+  for (const width of [320, 390, 768, 1023]) {
+    test(`without JavaScript the list of pages never covers the page, at ${width} px`, async ({ browser }) => {
+      const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 800 } });
+      const page = await ctx.newPage();
+      for (const file of ['index.html', 'thuc-don.html', 'en/about.html']) {
+        await page.goto(file);
+        const nav = await page.locator('#site-nav').boundingBox();
+        const title = await page.locator('h1').first().boundingBox();
+        expect(nav.y + nav.height, `${file}: the list ends above the title`).toBeLessThanOrEqual(title.y);
+        const covered = await page.evaluate(() => {
+          const r = document.querySelector('h1').getBoundingClientRect();
+          return !document.querySelector('h1').contains(document.elementFromPoint(r.left + 8, r.top + r.height / 2));
+        });
+        expect(covered, `${file}: nothing lies over the title`).toBe(false);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), file).toBeLessThanOrEqual(width);
+      }
+      await ctx.close();
+    });
+  }
+  // regression: held sideways (a short screen) the open list ran below the bottom edge and hid the search and language buttons
+  for (const [width, height] of [[844, 390], [667, 375], [740, 360]]) {
+    test(`a phone held sideways (${width}x${height}): the open menu fits the screen`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+      const page = await ctx.newPage();
+      for (const file of ['index.html', 'en/menu.html']) {
+        await page.goto(file);
+        await page.locator('.menu-btn').tap();
+        const links = await page.locator('#site-nav a, #site-nav button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: r.top, bottom: r.bottom })));
+        expect(links.length, file).toBeGreaterThanOrEqual(6);
+        for (const r of links) expect(r.bottom, `${file}: every link inside the screen`).toBeLessThanOrEqual(height);
+        const panel = await page.locator('#site-nav').boundingBox();
+        expect(panel.y + panel.height, `${file}: the panel ends inside the screen`).toBeLessThanOrEqual(height);
+      }
+      await ctx.close();
+    });
+  }
 });
 
 test.describe('language switch: the same page in the other language', () => {

@@ -130,7 +130,7 @@ test.describe('responsive layout', () => {
     await expect(page.locator('.vo .oc')).toBeInViewport();
   });
 
-  for (const [w, h] of [[320, 568], [390, 844], [768, 1024], [844, 390], [1440, 900], [2560, 1440]]) {
+  for (const [w, h] of [[320, 568], [390, 844], [768, 1024], [844, 390], [740, 360], [667, 375], [1440, 900], [2560, 1440]]) {
     test(`the search panel at ${w} x ${h} spans the window and never ends below it`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('index.html');
@@ -138,6 +138,7 @@ test.describe('responsive layout', () => {
       await page.locator('.search-btn').click();
       await page.locator('#dish-q').fill('o');
       await expect(page.locator('.hits a').first()).toBeVisible();
+      expect(await page.evaluate(() => scrollY), 'the page did not move: a scrolled page would hide a panel that is too tall').toBe(0);
       const panel = await page.locator('.search-panel').boundingBox();
       expect(panel.x).toBeLessThanOrEqual(0.5);
       expect(panel.width).toBeGreaterThanOrEqual(w - 1);

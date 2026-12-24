@@ -15,7 +15,8 @@ function folding(button, panel, { onOpen, onClose } = {}) {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || button.getAttribute('aria-expanded') !== 'true') return;
     set(false);
-    button.focus();
+    // on a phone the search button sits in the closed menu and cannot take the focus: the menu button does then
+    (button.getClientRects().length ? button : menuButton).focus();
   });
   return set;
 }
@@ -57,8 +58,13 @@ function hit(d, english) {
 
 const nav = document.querySelector('.nav-panel');
 const menuButton = document.querySelector('.menu-btn');
+// the menu and the search are two panels under the same header: opening one closes the other, so they never lie over each other
+let setSearch = () => {};
 const setMenu = folding(menuButton, nav, {
-  onOpen: () => nav.classList.add('open'),
+  onOpen: () => {
+    setSearch(false);
+    nav.classList.add('open');
+  },
   onClose: () => nav.classList.remove('open'),
 });
 
@@ -70,7 +76,7 @@ if (panel) {
   const hits = panel.querySelector('.hits');
   const list = JSON.parse(document.getElementById('dish-index').textContent);
   const english = document.documentElement.lang === 'en';
-  const setSearch = folding(button, panel, {
+  setSearch = folding(button, panel, {
     onOpen: () => {
       setMenu(false);
       panel.hidden = false;

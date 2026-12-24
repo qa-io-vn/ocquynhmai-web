@@ -1,3 +1,8 @@
 /* Loaded only when scripts are off: the links are simply shown, and there is no dead button. */
 .menu-btn, .search-btn { display: none; }
 .nav-panel { display: flex; }
+/* on a phone the list stands in the page under the logo; floating, it would cover the first lines of every page */
+@media (max-width: 1023.98px) {
+  .bar { flex-wrap: wrap; }
+  .nav-panel { display: block; position: static; flex: 1 0 100%; margin: 0; padding: 0 0 6px; background: none; }
+}

@@ -81,7 +81,7 @@ export const S = {
     privacy: [
       'Trang này không giữ thông tin nào của bạn: không tài khoản, không cookie, không đếm người xem.',
       'Ô tìm món chạy ngay trên máy bạn. Chữ bạn gõ không gửi đi đâu.',
-      'Trang đặt trên máy chủ của GitHub. Máy chủ có thể ghi lại địa chỉ mạng của máy vào xem để giữ an toàn; quán không nhận dữ liệu đó.',
+      'Trang này nằm trên máy chủ của GitHub. GitHub có thể ghi lại địa chỉ mạng của thiết bị vào xem để giữ an toàn; quán không nhận dữ liệu đó.',
     ],
     feedbackTitle: 'Góp ý, khiếu nại',
     feedbackSoon: 'Quán chưa mở cửa. Khi quán mở, cách liên hệ sẽ có ở đây.',
@@ -169,7 +169,7 @@ export const S = {
 
     aboutTitle: 'Lights on,|snails out',
     aboutLead: 'Ốc Quỳnh Mai is a snail restaurant: snails, cockles, clams and crab. You pick a dish, then how it’s cooked.',
-    aboutIdea: 'Quỳnh is a flower that opens only at night. So does a snail place: dark sky, lights on, hot pans.',
+    aboutIdea: 'The quỳnh flower blooms only at night. So does a snail restaurant: it gets dark, the lights come on, the pans get hot.',
     eatTitle: 'How to eat|a snail?',
     eatSteps: ['Slide the pick into the opening.', 'Turn it with the spiral.', 'Pull gently. Dip and eat.'],
     eatAlts: ['A pick going into the opening of a snail shell', 'An arrow turning around the pick', 'The snail coming out on the tip of the pick'],
@@ -189,7 +189,7 @@ export const S = {
     privacy: [
       'This website keeps nothing about you: no account, no cookies, no visitor counting.',
       'The dish search runs on your own device. What you type is not sent anywhere.',
-      'The site is hosted on GitHub’s servers. They may log the network address of visiting devices for security; the shop does not receive that data.',
+      'This site is hosted on GitHub’s servers. GitHub may log the network address of visiting devices for security; the shop does not receive that data.',
     ],
     feedbackTitle: 'Feedback and complaints',
     feedbackSoon: 'We are not open yet. When we open, you will find here how to reach us.',

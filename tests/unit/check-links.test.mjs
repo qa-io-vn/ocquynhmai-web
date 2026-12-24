@@ -39,12 +39,12 @@ describe('check-links', () => {
   test('passes on the real build', () => {
     const r = check(good);
     assert.equal(r.ok, true, r.out);
-    assert.match(r.out, /9 pages/);
+    assert.match(r.out, /11 pages/);
   });
   test('a missing drawing', () => {
-    const r = spoiled((d) => rmSync(path.join(d, 'assets', 'art', 'dia-oc.svg')));
+    const r = spoiled((d) => rmSync(path.join(d, 'assets', 'art', 'mon-oc-huong.svg')));
     assert.equal(r.ok, false);
-    assert.match(r.out, /missing file assets\/art\/dia-oc\.svg/);
+    assert.match(r.out, /missing file assets\/art\/mon-oc-huong\.svg/);
   });
   test('a root-absolute link (breaks under /ocquynhmai-web/)', () => {
     const r = spoiled((d) => edit(d, 'thuc-don.html', 'href="index.html"', 'href="/index.html"'));
@@ -52,7 +52,7 @@ describe('check-links', () => {
     assert.match(r.out, /root-absolute/);
   });
   test('a link to an id that does not exist', () => {
-    const r = spoiled((d) => edit(d, 'thuc-don.html', 'href="#oc"', 'href="#khong-co"'));
+    const r = spoiled((d) => edit(d, 'thuc-don.html', 'href="#mon-oc-huong"', 'href="#khong-co"'));
     assert.equal(r.ok, false);
     assert.match(r.out, /no id "khong-co"/);
   });
@@ -80,6 +80,11 @@ describe('check-links', () => {
     const r = spoiled((d) => edit(d, 'index.html', '<script type="application/ld+json">{', '<script type="application/ld+json">{,'));
     assert.equal(r.ok, false);
     assert.match(r.out, /JSON-LD block is not valid JSON/);
+  });
+  test('a script that imports a file that is not there', () => {
+    const r = spoiled((d) => rmSync(path.join(d, 'assets', 'opening.js')));
+    assert.equal(r.ok, false);
+    assert.match(r.out, /import "\.\/opening\.js" -> missing file assets\/opening\.js/);
   });
   test('an insecure http link', () => {
     const r = spoiled((d) => edit(d, 'index.html', 'href="thuc-don.html"', 'href="http://example.com/"'));

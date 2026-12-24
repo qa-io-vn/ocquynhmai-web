@@ -1,39 +1,32 @@
-import { readFileSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
+import { build, filled as filledData, shipped } from '../shop.mjs';
+import { startServer } from '../../scripts/serve.mjs';
 
-const SITE = JSON.parse(readFileSync(new URL('../../data/site.json', import.meta.url), 'utf8')).site;
-export const BASE_URL = SITE.baseUrl;
-export const BASE_PATH = SITE.basePath;
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const { baseUrl, basePath } = shipped().site;
+export const BASE_URL = baseUrl;
+export const BASE_PATH = basePath;
 /** A URL that ends at this page of the site, wherever the site is served from. */
-export const atPage = (file) => new RegExp(`${escapeRe(BASE_PATH + file)}$`);
+export const atPage = (file) => new RegExp(`${RegExp.escape?.(BASE_PATH + file) ?? (BASE_PATH + file).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
 
 export const PAGES = [
   { file: 'index.html', key: 'home', lang: 'vi', nav: 'Trang chủ' },
   { file: 'thuc-don.html', key: 'menu', lang: 'vi', nav: 'Thực đơn' },
   { file: 've-quan.html', key: 'about', lang: 'vi', nav: 'Về quán' },
   { file: 'tim-quan.html', key: 'find', lang: 'vi', nav: 'Cửa hàng' },
+  { file: 'thong-tin.html', key: 'info', lang: 'vi' },
   { file: 'en/index.html', key: 'home', lang: 'en', nav: 'Home' },
   { file: 'en/menu.html', key: 'menu', lang: 'en', nav: 'Menu' },
   { file: 'en/about.html', key: 'about', lang: 'en', nav: 'About' },
   { file: 'en/find-us.html', key: 'find', lang: 'en', nav: 'Our shop' },
+  { file: 'en/information.html', key: 'info', lang: 'en' },
 ];
-
-/** Shop times (Asia/Ho_Chi_Minh is UTC+7, no daylight saving). */
-export const DAY = new Date('2026-12-04T03:00:00Z'); // Friday 10:00 in the shop: light theme
-export const NIGHT = new Date('2026-12-04T13:00:00Z'); // Friday 20:00 in the shop: dark theme
-/** A shop time on Friday 2026-12-04 ("HH:MM", may be the next morning with dayOffset). */
-export const shopTime = (hhmm, dayOffset = 0) => new Date(Date.parse(`2026-12-04T${hhmm}:00+07:00`) + dayOffset * 86_400_000);
+export const NOT_FOUND = { file: 'khong-co-trang.html', key: 'notfound', lang: 'vi' };
 
 /**
- * page: its clock is fixed at DAY unless a test sets another time before goto (page.clock.setFixedTime).
  * problems: console errors and warnings, page errors, failed requests, HTTP >= 400 and any request off localhost.
+ * filled: the address of a synthetic shop with every fact given, built and served once per worker.
  */
 export const test = base.extend({
-  page: async ({ page }, use) => {
-    await page.clock.setFixedTime(DAY);
-    await use(page);
-  },
   problems: async ({ page }, use) => {
     const problems = [];
     page.on('console', (m) => {
@@ -50,6 +43,22 @@ export const test = base.extend({
     });
     await use(problems);
   },
+  filled: [
+    async ({}, use) => {
+      const server = await startServer(0, build(filledData()).dist);
+      await use(`http://localhost:${server.address().port}${BASE_PATH}`);
+      await new Promise((done) => server.close(done));
+    },
+    { scope: 'worker' },
+  ],
 });
+
+/** Every picture loaded, also the lazy ones further down, and the fonts ready. */
+export const settle = (page) =>
+  page.evaluate(async () => {
+    for (const i of document.images) i.loading = 'eager';
+    await Promise.all([...document.images].filter((i) => i.getClientRects().length).map((i) => i.decode()));
+    await document.fonts.ready;
+  });
 
 export { expect };

@@ -79,8 +79,8 @@ test.describe('security', () => {
   test('robots.txt and sitemap.xml list the ten pages at the published address', async ({ request }) => {
     const sm = await (await request.get('sitemap.xml')).text();
     expect([...sm.matchAll(/<loc>/g)].length).toBe(10);
-    expect(sm).toContain('https://qa-io-vn.github.io/ocquynhmai-web/en/menu.html');
+    expect(sm).toContain('https://ocquynhmai.ap.vn/en/menu.html');
     expect(sm).not.toContain('404');
-    expect(await (await request.get('robots.txt')).text()).toContain('Sitemap: https://qa-io-vn.github.io/ocquynhmai-web/sitemap.xml');
+    expect(await (await request.get('robots.txt')).text()).toContain('Sitemap: https://ocquynhmai.ap.vn/sitemap.xml');
   });
 });

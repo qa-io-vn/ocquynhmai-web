@@ -1,6 +1,6 @@
 # Website Ốc Quỳnh Mai
 
-Website tĩnh của quán **Ốc Quỳnh Mai** (quán **chưa mở cửa**), làm theo sổ nhận diện của quán. Không framework: `scripts/build.mjs` ghép dữ liệu với mẫu trang rồi ghi ra `dist/`. Địa chỉ: `https://qa-io-vn.github.io/ocquynhmai-web/` (GitHub Pages).
+Website tĩnh của quán **Ốc Quỳnh Mai** (quán **chưa mở cửa**), làm theo sổ nhận diện của quán. Không framework: `scripts/build.mjs` ghép dữ liệu với mẫu trang rồi ghi ra `dist/`. Địa chỉ: `https://ocquynhmai.ap.vn/` (GitHub Pages).
 
 | Tiếng Việt | English | Nội dung |
 |---|---|---|
@@ -44,7 +44,7 @@ Trong `tagline`, dấu `|` là chỗ xuống dòng. Câu chữ của trang nằm
 ```sh
 pnpm install
 pnpm build            # data/site.json + src/ -> dist/
-pnpm preview          # dựng rồi mở http://localhost:4173/ocquynhmai-web/
+pnpm preview          # dựng rồi mở http://localhost:4173/
 pnpm test             # dựng, kiểm liên kết, kiểm HTML, kiểm thử đơn vị, Playwright
 pnpm og               # vẽ lại ảnh chia sẻ src/static/og.png
 pnpm import-kit       # chép lại hình món, biểu tượng, dải đèn từ sổ nhận diện (không đụng tới logo)

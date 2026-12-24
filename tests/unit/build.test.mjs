@@ -48,7 +48,7 @@ describe('the site as shipped (sample menu; no address, phone, hours or opening 
     const ld = jsonLd(r.page('index.html'));
     assert.deepEqual(Object.keys(ld).sort(), ['@context', '@type', 'description', 'hasMenu', 'image', 'logo', 'name', 'servesCuisine', 'slogan', 'url']);
     assert.equal(ld.slogan, 'Ốc, sò, nghêu, cua ghẹ: nấu theo cách bạn chọn.');
-    assert.equal(ld.hasMenu, 'https://qa-io-vn.github.io/ocquynhmai-web/thuc-don.html');
+    assert.equal(ld.hasMenu, 'https://ocquynhmai.ap.vn/thuc-don.html');
   });
   test('no order button, cart, form or ordering address', () => {
     for (const f of html(r)) assert.doesNotMatch(r.page(f), /<form|đặt món|đặt hàng|giỏ hàng|order now|add to cart|checkout|\/order|quét mã|scan the code/i, f);

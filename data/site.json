@@ -1,8 +1,8 @@
 {
   "site": {
     "name": "Ốc Quỳnh Mai",
-    "baseUrl": "https://qa-io-vn.github.io/ocquynhmai-web/",
-    "basePath": "/ocquynhmai-web/",
+    "baseUrl": "https://ocquynhmai.ap.vn/",
+    "basePath": "/",
     "ogImage": "assets/og.png",
     "themeColor": "#33201A"
   },

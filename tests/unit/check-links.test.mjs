@@ -92,7 +92,7 @@ describe('check-links', () => {
     assert.match(r.out, /insecure http/);
   });
   test('404.html without its <base>', () => {
-    const r = spoiled((d) => edit(d, '404.html', '<base href="/ocquynhmai-web/">', ''));
+    const r = spoiled((d) => edit(d, '404.html', '<base href="/">', ''));
     assert.equal(r.ok, false);
     assert.match(r.out, /404\.html needs <base href>/);
   });

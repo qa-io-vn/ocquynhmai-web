@@ -55,8 +55,8 @@ Cài trình duyệt một lần: `pnpm exec playwright install chromium`.
 
 | Kiểm thử | Chứng minh gì |
 |---|---|
-| `tests/unit` | Dữ liệu sai bị từ chối; từng thông tin có và không có; bảng đốm khớp dữ liệu; bảy ngọn đèn ở mọi ranh giới; dấu vân tay của logo; trình kiểm liên kết; máy chủ xem thử |
-| `tests/e2e` | Mọi trang hai thứ tiếng: axe-core không lỗi; bố cục từ 320 đến 3840 px và điện thoại nằm ngang, với dữ liệu đang dùng và với một quán giả đủ thông tin; trang chủ 390 px khớp số đo của bản vẽ; menu, tìm món, bàn phím, tắt JavaScript; CSP, không tải gì từ ngoài, không lưu gì; trang chủ dưới 900 kB |
+| `tests/unit` | Dữ liệu sai bị từ chối; từng thông tin có và không có; bảng đốm khớp dữ liệu; bảy ngọn đèn ở mọi ranh giới; dấu vân tay của logo; trình kiểm liên kết; máy chủ xem thử; thực đơn mẫu ghim cứng trong `menu-fixed.test.mjs` (đổi món, giá hay cách nấu thì sửa cả bảng ở đầu tệp đó) |
+| `tests/e2e` | Mọi trang hai thứ tiếng: axe-core không lỗi; bố cục từ 320 đến 3840 px và điện thoại nằm ngang, với dữ liệu đang dùng và với một quán giả đủ thông tin; trang chủ 390 px khớp số đo của bản vẽ; menu, tìm món, bàn phím, tắt JavaScript, điện thoại nằm ngang; CSP, không tải gì từ ngoài, không lưu gì; trang chủ dưới 900 kB |
 
 ## Kỹ thuật
 

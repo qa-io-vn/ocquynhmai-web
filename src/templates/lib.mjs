@@ -68,6 +68,9 @@ export const formatDate = (iso) => iso.split('-').reverse().join('/');
 export const PHONE_RE = /^(\+84|0)[0-9 .]{8,13}$/;
 export const phoneDigits = (phone) => (filled(phone) && PHONE_RE.test(phone.trim()) ? phone.replace(/[ .]/g, '') : null);
 
+/** A link that calls the shop: its number, or other words. The spaces in it never break. */
+export const callLink = (phone, label = phone) => `<a href="tel:${phoneDigits(phone)}">${esc(label).replaceAll(' ', '&nbsp;')}</a>`;
+
 /** The directions link: the shop's own Google Maps link, else a Maps search for the address, else null (no button). */
 export function mapsUrl(contact) {
   if (filled(contact.mapsLink)) return contact.mapsLink;

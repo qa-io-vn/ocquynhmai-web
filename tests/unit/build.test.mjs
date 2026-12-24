@@ -2,6 +2,7 @@
 // own, a decision table on the two switches, and the rule "never a made-up fact" on every page).
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { build, filled, html, jsonLd, main, root, shipped } from '../shop.mjs';
@@ -121,9 +122,13 @@ describe('a shop with every fact filled (synthetic)', () => {
   test('header: directions; footer: who runs the shop; information page: how to reach it', () => {
     const page = r.page('thong-tin.html');
     assert.match(page.split('</header>')[0], /maps\.app\.goo\.gl[^>]*>Chỉ đường/);
-    assert.match(page.split('<footer')[1], /<li>Hộ kinh doanh Thử Tên Dài<\/li><li>Số 123[^<]*<\/li><li><a href="tel:0900000000">0900 000 000<\/a><\/li>/);
+    assert.match(page.split('<footer')[1], /<li>Hộ kinh doanh Thử Tên Dài<\/li><li>Số 123[^<]*<\/li><li><a href="tel:0900000000">0900&nbsp;000&nbsp;000<\/a><\/li>/);
     assert.match(main(page), /bạn báo quán nhé[^]*href="tel:0900000000"/);
     assert.doesNotMatch(main(page), /Quán chưa mở cửa/);
+  });
+  test('its HTML is as valid as that of the site as shipped (the deployment checks it)', () => {
+    const run = () => execFileSync(process.execPath, ['node_modules/html-validate/bin/html-validate.mjs', '--config', '.htmlvalidate.json', ...html(r).map((f) => path.join(r.dist, f))], { cwd: root, stdio: 'pipe' });
+    assert.doesNotThrow(run);
   });
   test('the contact button lists exactly the channels given', () => {
     const fab = (p) => /<details class="fab">[^]*?<\/details>/.exec(p)?.[0] ?? '';

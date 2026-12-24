@@ -1,7 +1,7 @@
 // The pages (each in Vietnamese and English) and the 404, after the home page drawn in the shop's brand book.
 // A block whose facts are not in data/site.json yet is left out completely. The dish list needs menu.confirmed,
 // ordering at the table needs ordering.live, hours and "open" need opening.date.
-import { esc, PAGES, href, allItems, formatPrice, formatDate, phoneDigits, mapsUrl, known, filled, dishId, dishArt, art, icon, linesOf } from './lib.mjs';
+import { esc, PAGES, href, allItems, formatPrice, formatDate, callLink, mapsUrl, known, filled, dishId, dishArt, art, icon, linesOf } from './lib.mjs';
 import { ext } from './layout.mjs';
 import { S } from './strings.mjs';
 import { countdown } from '../js/opening.js';
@@ -103,14 +103,13 @@ function opening(data, lang, { tag, now, more }) {
 /** Three steps with their number on an orange disc, with a picture each when there are pictures. */
 const steps = (list, pictures = []) => `<ol class="buoc">${list.map((s, i) => `<li>${pictures[i] ?? ''}<p><b class="so-buoc" aria-hidden="true">${i + 1}</b>${s}</p></li>`).join('')}</ol>`;
 
-const phoneLink = (data) => `<a href="tel:${phoneDigits(data.contact.phone)}">${esc(data.contact.phone)}</a>`;
 /** A link that shows its own address; it may break after each "/" (a browser would otherwise cut it inside a word). */
 const urlLink = (url) => ext(url, esc(url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')).replaceAll('/', '/<wbr>'));
 /** The ways to reach the shop that it has given: [label, link]. */
 function channels(data, lang) {
   const c = data.contact;
   const k = known(data);
-  return [k.phone && [S[lang].phone, phoneLink(data)], k.zalo && ['Zalo', urlLink(c.zaloOa)], k.facebook && ['Facebook', urlLink(c.facebook)], k.messenger && ['Messenger', urlLink(c.messenger)]].filter(Boolean);
+  return [k.phone && [S[lang].phone, callLink(c.phone)], k.zalo && ['Zalo', urlLink(c.zaloOa)], k.facebook && ['Facebook', urlLink(c.facebook)], k.messenger && ['Messenger', urlLink(c.messenger)]].filter(Boolean);
 }
 const factList = (rows) => `<dl class="su-that">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 

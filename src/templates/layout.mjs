@@ -1,4 +1,4 @@
-import { esc, safeJson, PAGES, LANGS, otherLang, href, pageUrl, asset, rootOf, mapsUrl, phoneDigits, known, allItems, formatPrice, dishId, art, icon, oneLine } from './lib.mjs';
+import { esc, safeJson, PAGES, LANGS, otherLang, href, pageUrl, asset, rootOf, mapsUrl, phoneDigits, callLink, known, allItems, formatPrice, dishId, art, icon, oneLine } from './lib.mjs';
 import { S } from './strings.mjs';
 
 /** The page's Content-Security-Policy: nothing is loaded from outside the site, nothing is sent anywhere. */
@@ -106,7 +106,7 @@ function fab(data, lang) {
   const c = data.contact;
   const k = known(data);
   const items = [
-    k.phone ? `<a href="tel:${phoneDigits(c.phone)}">${t.call}</a>` : '',
+    k.phone ? callLink(c.phone, t.call) : '',
     k.zalo ? ext(c.zaloOa, 'Zalo') : '',
     k.messenger ? ext(c.messenger, 'Messenger') : '',
     mapsUrl(c) ? ext(mapsUrl(c), t.directions) : '',
@@ -123,7 +123,7 @@ function footer(data, page, lang) {
   const legal = [
     k.legalName ? `${t.legalName} ${esc(c.legalName.trim().replace(/^Hộ kinh doanh\s+/i, ''))}` : '',
     k.address ? esc(c.address) : '',
-    k.phone ? `<a href="tel:${phoneDigits(c.phone)}">${esc(c.phone)}</a>` : '',
+    k.phone ? callLink(c.phone) : '',
   ].filter(Boolean);
   const info = page.key === 'info' ? '' : href('info', lang);
   return `<footer class="site-footer nen-nau">

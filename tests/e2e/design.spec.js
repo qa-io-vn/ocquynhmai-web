@@ -71,11 +71,16 @@ test.describe('yellow is the lamp and nothing else', () => {
   });
 });
 
-test('one look at every hour: brown in the morning and in the evening', async ({ page }) => {
+test('one look at every hour: the brown bar with the logo, then a cream first screen, morning and evening', async ({ page }) => {
   for (const when of ['2026-12-04T03:00:00Z', '2026-12-04T13:00:00Z']) {
     await page.clock.setFixedTime(new Date(when));
     await page.goto('index.html');
-    expect(await page.locator('.mo-dau').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(NAU_DEM);
+    // owner, 2026-12-25: light like the three sister sites; the logo never leaves dark brown, so the bar and the footer keep it
+    const ground = (sel) => page.locator(sel).evaluate((e) => getComputedStyle(e).backgroundColor);
+    expect(await ground('.mo-dau')).toBe(KEM_MUOI);
+    expect(await ground('.site-header')).toBe(NAU_DEM);
+    expect(await ground('.site-footer')).toBe(NAU_DEM);
+    expect(await page.locator('.mo-dau img[src*="logo"], .mo-dau img[src*="vong-xoan"]').count()).toBe(0);
     expect(await page.locator('.nen-kem').first().evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(KEM_MUOI);
     expect(await page.locator('html').evaluate((e) => e.attributes.length)).toBe(1); // only lang
   }
@@ -118,7 +123,7 @@ test('the home page at 390 px stands on the numbers of the mock-up', async ({ pa
   for (const [sel, size] of [['h1', 53], ['.phan h2', 46], ['.mo-cua h2', 76], ['.bang-dom .chu', 16.38], ['.mon-hang .ten', 18]]) {
     near(await page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize)), size, 0.1, `${sel} size`);
   }
-  expect(await page.locator('h1').evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e.querySelector('.kem')).color, getComputedStyle(e.querySelector('.den'), '::after').backgroundColor])).toEqual([CAM_LUA, KEM_MUOI, VANG_DEN]);
+  expect(await page.locator('h1').evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e.querySelector('.kem')).color, getComputedStyle(e.querySelector('.den'), '::after').backgroundColor])).toEqual(['rgb(185, 60, 10)', NAU_DEM, VANG_DEN]); // on cream: burnt orange and dark brown letters, the lamp still yellow
 });
 
 test('copy rules: no emoji, no beer', async ({ page }) => {

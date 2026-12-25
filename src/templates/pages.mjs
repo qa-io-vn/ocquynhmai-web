@@ -120,7 +120,7 @@ function home(data, lang, now) {
   const k = known(data);
   // the headline turns orange after its colon: first what, then how
   const split = linesOf(data.tagline[lang]).findIndex((l) => l.endsWith(':')) + 1;
-  const hero = `<section class="mo-dau nen-nau" aria-labelledby="dau-trang"><div class="wrap">
+  const hero = `<section class="mo-dau nen-kem" aria-labelledby="dau-trang"><div class="wrap">
   <div class="loi-mo">
     ${headline('h1', data.tagline[lang], { id: 'dau-trang', split })}
     <p class="loi">${br(t.heroLead)}</p>

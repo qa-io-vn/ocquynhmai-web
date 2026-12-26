@@ -30,12 +30,15 @@ function price(it, lang, tag = 'b') {
   const p = formatPrice(it.price);
   return p ? `<${tag} class="gia">${p}${it.unit ? `<small>/${S[lang].units[it.unit]}</small>` : ''}</${tag}>` : '';
 }
-/** The ways a dish can be cooked, always in the order of the board. */
+/** The ways a dish can be cooked, always in the order of the kitchen (data.menu.ways). */
 const waysOf = (data, it) => data.menu.ways.filter((w) => it.ways.includes(w.id));
 const wayName = (data, id, lang) => esc(data.menu.ways.find((w) => w.id === id)[lang]);
 
-/** What the dots mean. The yellow lamp says one thing on this site: try this. */
-const key = (lang) => `<p class="khoa nho"><span><i class="o vang"></i>${S[lang].keyTry}</span><span><i class="o kem"></i>${S[lang].keyCan}</span></p>`;
+/** What the yellow tag means. Yellow says one thing on this site: try this. */
+const key = (lang) => `<p class="khoa nho"><b class="the-thu">${S[lang].keyTry}</b> <span>${S[lang].keyLine}</span></p>`;
+/** The ways a dish can be cooked, written out as tags: the one to try first and in yellow, the others in the order of the kitchen. */
+const wayTags = (data, it, lang) =>
+  `<ul class="the-cach" aria-label="${S[lang].waysLabel}">${[...waysOf(data, it).filter((x) => x.id === it.top), ...waysOf(data, it).filter((x) => x.id !== it.top)].map((x) => (x.id === it.top ? `<li class="hay">${name(x, lang)}<span class="sr-only"> (${S[lang].cellTry})</span></li>` : `<li>${name(x, lang)}</li>`)).join('')}</ul>`;
 
 /** A dish list as rows: a brown tile with the drawing, the name with a small line under it, the price. */
 const dishRows = (items, lang, small) =>
@@ -53,25 +56,12 @@ function mustTry(data, lang) {
 </div></section>`;
 }
 
-/** The board of dots: a row is a dish, a column a way to cook. Each name leads to the dish on the menu page. */
-function board(data, lang, { corner, caption, lazy = true, to }) {
-  const t = S[lang];
-  const ways = data.menu.ways;
+/** Every cooked dish with the ways to cook it written under it. Each name leads to the dish on the menu page. */
+function dishWays(data, lang, { lazy = true, to }) {
   const groups = data.menu.categories.map((c) => ({ ...c, items: c.items.filter((it) => it.ways.length) })).filter((c) => c.items.length);
-  const head = ways
-    .map((w) => {
-      // two lines on a wide screen: "Xào" over "bơ tỏi", "Salt-" over "roasted"
-      const [, first, rest] = /^([^\s-]+[\s-]?)(.*)$/.exec(w[lang]);
-      return `<th scope="col">${icon(w.id)}<span>${esc(first)}${rest ? `<b>${esc(rest)}</b>` : ''}</span></th>`;
-    })
-    .join('');
-  const cell = (it, w) => (w.id === it.top ? `<td><i class="o vang"></i><span class="sr-only">${t.cellTry}</span></td>` : it.ways.includes(w.id) ? `<td><i class="o kem"></i><span class="sr-only">${t.cellCan}</span></td>` : '<td><i class="o"></i></td>');
   const row = (it) =>
-    `<tr><th scope="row" class="ten"><a href="${to}#${dishId(it)}">${data.mustTry.includes(it.vi) ? `<i class="den sang"></i><span class="sr-only">${t.keyTry}: </span>` : ''}${dishArt(lang, it, 68, { lazy })}<span class="chu">${name(it, lang)}${lang === 'en' ? other(it, lang) : ''}</span> ${price(it, lang)}</a></th>${ways.map((w) => cell(it, w)).join('')}</tr>`;
-  return `<table class="bang-dom"><caption class="sr-only">${caption}</caption><colgroup><col class="c-ten"><col span="${ways.length}"></colgroup>
-<thead><tr><td class="goc">${corner}</td>${head}</tr></thead>
-${groups.map((g) => `<tbody><tr class="nhom"><th scope="rowgroup" colspan="${ways.length + 1}">${name(g, lang)}</th></tr>\n${g.items.map(row).join('\n')}</tbody>`).join('\n')}
-</table>`;
+    `<li><a class="dau" href="${to}#${dishId(it)}">${dishArt(lang, it, 68, { lazy })}<span class="chu">${name(it, lang)}${lang === 'en' ? other(it, lang) : ''}</span>${price(it, lang)}</a>${wayTags(data, it, lang)}</li>`;
+  return `<div class="mon-cach">${groups.map((g) => `<section aria-labelledby="mc-${esc(g.id)}"><h3 class="nhom" id="mc-${esc(g.id)}">${name(g, lang)}</h3><ul class="ds">${g.items.map(row).join('')}</ul></section>`).join('\n')}</div>`;
 }
 
 /** The opening hours as a table. */
@@ -131,8 +121,9 @@ function home(data, lang, now) {
   const dots = k.menu
     ? `<section class="phan nen-nau bang" aria-labelledby="bang-dom"><div class="wrap">
   ${headline('h2', t.boardTitle, { id: 'bang-dom' })}
+  <p class="loi">${t.boardLead(data.menu.ways.length)}</p>
+  ${dishWays(data, lang, { to: href('menu', lang) })}
   ${key(lang)}
-  ${board(data, lang, { corner: `<p class="nho">${br(t.waysPrice(data.menu.ways.length))}</p>`, caption: t.boardName, to: href('menu', lang) })}
 </div></section>`
     : '';
   const order = k.ordering
@@ -154,19 +145,18 @@ function menu(data, lang) {
   }
   const cooked = data.menu.categories.map((c) => ({ ...c, items: c.items.filter((it) => it.ways.length) })).filter((c) => c.items.length);
   const plain = data.menu.categories.map((c) => ({ ...c, items: c.items.filter((it) => !it.ways.length) })).filter((c) => c.items.length);
-  const ways = (it) => `<ul class="cach" aria-label="${t.waysLabel}">${waysOf(data, it).map((w) => (w.id === it.top ? `<li class="hay">${name(w, lang)}<span class="sr-only"> (${t.cellTry})</span></li>` : `<li>${name(w, lang)}</li>`)).join('')}</ul>`;
+  const ways = (it) => wayTags(data, it, lang);
   const card = (it) =>
-    `<li id="${dishId(it)}">${dishArt(lang, it, 148, { lazy: true })}<h4>${data.mustTry.includes(it.vi) ? `<i class="den sang"></i><span class="sr-only">${t.keyTry}: </span>` : ''}${name(it, lang)}${other(it, lang)}</h4>${price(it, lang)}${ways(it)}</li>`;
+    `<li id="${dishId(it)}">${dishArt(lang, it, 148, { lazy: true })}<h4>${name(it, lang)}${other(it, lang)}</h4>${price(it, lang)}${ways(it)}</li>`;
   const byWeight = (c) => (c.items.some((it) => it.unit === 'kg') ? `<li class="can">${icon('can')}<p>${t.byWeight}</p></li>` : '');
   return `<section class="phan dau nen-nau bang" aria-labelledby="chon-mon"><div class="wrap">
   <p class="nhan">${t.nav.menu}</p>
   ${headline('h1', t.menuTitle, { id: 'chon-mon' })}
-  ${key(lang)}
-  ${board(data, lang, { corner: `${sampleTag(data, lang)}<p class="nho">${br(t.waysPrice(data.menu.ways.length))}</p>`, caption: t.boardName, lazy: false, to: '' })}
+  <p class="loi">${t.boardLead(data.menu.ways.length)}</p>
 </div></section>
 <section class="phan nen-tham" aria-labelledby="tung-mon"><div class="wrap">
   ${headline('h2', t.dishesTitle, { id: 'tung-mon' })}
-  <p class="khoa nho"><span><i class="o vang"></i>${t.keyTry}</span>${sampleTag(data, lang)}</p>
+  ${key(lang).replace('</p>', ` ${sampleTag(data, lang)}</p>`)}
   ${cooked.map((c) => `<section id="${esc(c.id)}" aria-labelledby="${esc(c.id)}-h"><h3 class="tieu-de vua" id="${esc(c.id)}-h">${name(c, lang)}</h3><ul class="sach-hinh">${c.items.map(card).join('')}${byWeight(c)}</ul></section>`).join('\n  ')}
   <p class="nho">${br(t.sameLine)}</p>
 </div></section>

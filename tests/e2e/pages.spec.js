@@ -81,8 +81,10 @@ test.describe('light on a phone', () => {
     const total = [...sizes.values()].reduce((a, b) => a + b, 0);
     test.info().annotations.push({ type: 'bytes', description: String(total) });
     expect(total).toBeLessThan(900_000);
-    // the eleven small drawings of the wide board are not even asked for on a phone
-    expect([...sizes.keys()]).not.toContain('mon-cua-dong.svg');
+    // the eleven small drawings of the dish list wait for the visitor to come near them
+    // (read from the page as sent: settle() above wakes every drawing to measure the worst case)
+    const sent = await (await page.request.get('index.html')).text();
+    expect(sent.match(/<a class="dau"[^>]*><img[^>]* loading="lazy">/g)).toHaveLength(11);
     for (const i of await page.locator('main img').all()) {
       expect(await i.getAttribute('width')).toMatch(/^\d+$/);
       expect(await i.getAttribute('height')).toMatch(/^\d+$/);

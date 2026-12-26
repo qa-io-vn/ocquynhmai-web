@@ -52,7 +52,7 @@ describe('check-links', () => {
     assert.match(r.out, /root-absolute/);
   });
   test('a link to an id that does not exist', () => {
-    const r = spoiled((d) => edit(d, 'thuc-don.html', 'href="#mon-oc-huong"', 'href="#khong-co"'));
+    const r = spoiled((d) => edit(d, 'index.html', 'href="thuc-don.html#mon-oc-huong"', 'href="thuc-don.html#khong-co"'));
     assert.equal(r.ok, false);
     assert.match(r.out, /no id "khong-co"/);
   });

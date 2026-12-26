@@ -57,8 +57,9 @@ test('prices on the menu page: the figures of the brand book, written with dots 
   for (const [, name, , , price, unit, ways] of DISHES) {
     const dots = `${price.toLocaleString('de-DE')}đ`;
     const small = { kg: '<small>/kg</small>', ổ: '<small>/ổ</small>', ly: '<small>/ly</small>' }[unit] ?? '';
-    const row = ways.length ? `<span class="chu">${name}</span> <b class="gia">${dots}${small}</b>` : `<p class="ten">${name}<small lang="en">`;
-    assert.ok(vi.includes(row), `${name}: ${row}`);
+    // a cooked dish is a card: name, English name, price; a side is a row
+    if (ways.length) assert.ok(new RegExp(`<h4>${name}<small lang="en">[^<]*</small></h4><b class="gia">${dots.replace('.', '\\.')}${small}</b>`).test(vi), `${name} ${dots}`);
+    else assert.ok(vi.includes(`<p class="ten">${name}<small lang="en">`), name);
     if (!ways.length) assert.ok(new RegExp(`<p class="ten">${name}<small lang="en">[^<]*</small></p><b class="gia">${dots.replace('.', '\\.')}${small}</b>`).test(vi), `${name} ${dots}`);
   }
   const en = r.page('en/menu.html');

@@ -66,33 +66,35 @@ describe('the site as shipped (sample menu; no address, phone, hours or opening 
     ]);
     assert.match(section, /Giá theo đĩa, đã gồm thuế\. <b class="the-mau">MẪU<\/b>/);
   });
-  test('the board of dots shows exactly the ways of the data: one lamp a row, a cream dot for every other way', () => {
-    const ids = data.menu.ways.map((w) => w.id);
+  test('each cooked dish lists exactly its ways of the data: the one to try first and marked, the others in the order of the kitchen', () => {
     const cooked = dishes(data).filter((d) => d.ways.length);
-    for (const f of ['index.html', 'thuc-don.html', 'en/index.html', 'en/menu.html']) {
+    for (const f of ['index.html', 'en/index.html']) {
       const lang = f.startsWith('en/') ? 'en' : 'vi';
-      const table = /<table class="bang-dom">([^]*?)<\/table>/.exec(r.page(f))[1];
-      const rows = [...table.matchAll(/<tr><th scope="row"[^>]*>([^]*?)<\/th>([^]*?)<\/tr>/g)];
+      const block = /<div class="mon-cach">([^]*?)<\/div>/.exec(r.page(f))[1];
+      const rows = [...block.matchAll(/<li><a class="dau" href="([^"]*)">([^]*?)<\/a><ul class="the-cach"[^>]*>([^]*?)<\/ul><\/li>/g)];
       assert.equal(rows.length, cooked.length, f);
-      rows.forEach(([, head, cells], i) => {
+      rows.forEach(([, to, head, tags], i) => {
         const d = cooked[i];
         assert.ok(head.includes(`<span class="chu">${d[lang]}`), `${f}: ${d.vi}`);
-        assert.equal(head.includes('class="den sang"'), data.mustTry.includes(d.vi), `${f}: the lamp before ${d.vi}`);
-        const dots = [...cells.matchAll(/<i class="o ?(\w*)"><\/i>/g)].map((x) => x[1]);
-        assert.deepEqual(dots, ids.map((id) => (id === d.top ? 'vang' : d.ways.includes(id) ? 'kem' : '')), `${f}: ${d.vi}`);
+        assert.match(to, /#mon-/, `${f}: ${d.vi} leads to the dish`);
+        const got = [...tags.matchAll(/<li( class="hay")?>([^<]*)/g)].map((x) => [x[2], Boolean(x[1])]);
+        const order = data.menu.ways.filter((x) => d.ways.includes(x.id));
+        const want = [...order.filter((x) => x.id === d.top), ...order.filter((x) => x.id !== d.top)].map((x) => [x[lang], x.id === d.top]);
+        assert.deepEqual(got, want, `${f}: ${d.vi}`);
       });
+      assert.ok(!r.page(f).includes('class="bang-dom"'), 'no table of dots is left');
     }
   });
-  test('menu page: every dish once, with its own drawing, its ways in the order of the board and its price', () => {
+  test('menu page: every dish once, with its own drawing, the way to try first, then the others, and its price', () => {
     const page = r.page('thuc-don.html');
     const all = dishes(data);
     assert.equal(new Set(all.map((d) => d.art)).size, all.length, 'one drawing per dish');
     for (const d of all) assert.ok(page.includes(`assets/art/mon-${d.art}.svg`), d.vi);
     assert.equal(page.match(/ id="mon-[a-z-]+"/g).length, all.length);
-    assert.match(page, /<li id="mon-oc-huong">[^]*?<ul class="cach"[^>]*><li>Hấp sả<\/li><li class="hay">Xào bơ tỏi<span class="sr-only"> \(nên thử cách này\)<\/span><\/li><li>Rang muối<\/li><\/ul>/);
+    assert.match(page, /<li id="mon-oc-huong">[^]*?<ul class="the-cach"[^>]*><li class="hay">Xào bơ tỏi<span class="sr-only"> \(nên thử cách này\)<\/span><\/li><li>Hấp sả<\/li><li>Rang muối<\/li><\/ul>/);
     assert.match(page, /5\.000đ<small>\/ổ<\/small>/);
     assert.match(r.page('en/menu.html'), /5\.000đ<small>\/glass<\/small>/);
-    assert.match(page, /Tám cách nấu,<br>cùng một giá\./);
+    assert.match(page, /Tám cách nấu, cách nào cũng cùng một giá\./);
   });
   test('information page: only what is true of the site as it is built, and a link to it in every footer', () => {
     const m = main(r.page('thong-tin.html'));
@@ -222,7 +224,7 @@ describe('the two switches (decision table)', () => {
       assert.equal(r.ok, true, r.out);
       const home = r.page('index.html');
       assert.equal(home.includes('id="nen-thu"'), confirmed, 'dishes to try');
-      assert.equal(home.includes('class="bang-dom"'), confirmed, 'board');
+      assert.equal(home.includes('class="mon-cach"'), confirmed, 'dishes with their ways');
       assert.equal(home.includes('id="dish-index"'), confirmed, 'search');
       assert.equal(home.includes('id="goi-mon"'), live, 'ordering at the table');
       assert.equal(r.page('thuc-don.html').includes('Quán sẽ đăng thực đơn ở trang này.'), !confirmed, 'calm line');

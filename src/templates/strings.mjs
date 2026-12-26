@@ -27,13 +27,11 @@ export const S = {
     sample: 'MẪU',
     units: { kg: 'kg', ly: 'ly', ổ: 'ổ' },
 
-    boardTitle: 'Nhìn đốm,|chọn món',
-    boardName: 'Bảng đốm: món nào nấu được cách nào',
+    boardTitle: 'Mỗi món,|mấy cách nấu',
+    boardLead: (n) => `Chọn món, rồi chọn một cách nấu ghi bên dưới. ${VI_COUNT[n] ?? n} cách nấu, cách nào cũng cùng một giá.`,
     keyTry: 'Nên thử',
-    keyCan: 'Nấu được cách này',
+    keyLine: 'là cách quán mời bạn thử trước.',
     cellTry: 'nên thử cách này',
-    cellCan: 'nấu được',
-    waysPrice: (n) => `${VI_COUNT[n] ?? n} cách nấu,|cùng một giá.`,
 
     soonTitle: 'Sắp mở',
     lampsLine: 'Đủ bảy ngọn đèn,|hôm sau quán mở cửa.',
@@ -104,7 +102,7 @@ export const S = {
     descriptions: {
       home: 'Ốc Quỳnh Mai: quán ốc. Ốc, sò, nghêu, cua ghẹ nấu theo cách bạn chọn: luộc, hấp sả, xào me, xào bơ tỏi, nướng mỡ hành.',
       homeSoon: 'Ốc Quỳnh Mai: quán ốc, sắp mở. Ốc, sò, nghêu, cua ghẹ nấu theo cách bạn chọn: luộc, hấp sả, xào me, xào bơ tỏi, nướng mỡ hành.',
-      menu: 'Thực đơn Ốc Quỳnh Mai: ốc, sò, nghêu, cua ghẹ. Nhìn bảng đốm là biết món nào nấu được cách nào, cách nào cũng cùng giá.',
+      menu: 'Thực đơn Ốc Quỳnh Mai: ốc, sò, nghêu, cua ghẹ. Dưới mỗi món ghi rõ các cách nấu, cách nào cũng cùng giá.',
       menuSoon: 'Thực đơn Ốc Quỳnh Mai: ốc, sò, nghêu, cua ghẹ nấu theo cách bạn chọn.',
       about: 'Về Ốc Quỳnh Mai: quán ốc với ốc, sò, nghêu, cua ghẹ. Bạn chọn món rồi chọn cách nấu. Và ăn ốc thế nào, ba bước.',
       info: 'Trang web Ốc Quỳnh Mai không giữ thông tin nào của bạn: không tài khoản, không cookie. Góp ý, khiếu nại với quán ở trang này.',
@@ -135,13 +133,11 @@ export const S = {
     sample: 'SAMPLE',
     units: { kg: 'kg', ly: 'glass', ổ: 'loaf' },
 
-    boardTitle: 'Follow the dots,|pick a dish',
-    boardName: 'The board of dots: which dish can be cooked which way',
+    boardTitle: 'Each dish,|and how we cook it',
+    boardLead: (n) => `Pick a dish, then one of the ways written under it. ${EN_COUNT[n] ?? n} ways to cook, all at the same price.`,
     keyTry: 'Worth trying',
-    keyCan: 'Can be cooked this way',
+    keyLine: 'is the way we’d have you try first.',
     cellTry: 'worth trying this way',
-    cellCan: 'yes',
-    waysPrice: (n) => `${EN_COUNT[n] ?? n} ways to cook,|one price.`,
 
     soonTitle: 'Opening soon',
     lampsLine: 'When all seven lamps are lit,|we open the next day.',
@@ -212,7 +208,7 @@ export const S = {
     descriptions: {
       home: 'Ốc Quỳnh Mai: a snail restaurant. Snails, cockles, clams and crab cooked your way: boiled, lemongrass, tamarind, garlic butter or scallion oil.',
       homeSoon: 'Ốc Quỳnh Mai: a snail restaurant, opening soon. Snails, cockles, clams and crab cooked your way: boiled, lemongrass, tamarind, garlic butter or scallion oil.',
-      menu: 'The Ốc Quỳnh Mai menu: snails, cockles, clams and crab. One look at the board of dots shows which dish can be cooked which way, at one price.',
+      menu: 'The Ốc Quỳnh Mai menu: snails, cockles, clams and crab. Under each dish you read the ways it can be cooked, all at one price.',
       menuSoon: 'The Ốc Quỳnh Mai menu: snails, cockles, clams and crab cooked the way you like.',
       about: 'About Ốc Quỳnh Mai: a snail restaurant with snails, cockles, clams and crab. Pick a dish, then how it’s cooked. And how to eat a snail in three steps.',
       info: 'The Ốc Quỳnh Mai website keeps nothing about you: no account, no cookies. Feedback and complaints to the shop are on this page.',

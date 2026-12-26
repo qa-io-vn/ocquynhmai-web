@@ -45,7 +45,7 @@ test.describe('the logo', () => {
   });
 });
 
-test.describe('yellow is the lamp and nothing else', () => {
+test.describe('yellow is the lamp and the "try this" tag, nothing else', () => {
   test('no text, button, line or field is yellow, on any page', async ({ page }) => {
     for (const p of PAGES) {
       await page.goto(p.file);
@@ -54,7 +54,7 @@ test.describe('yellow is the lamp and nothing else', () => {
           els
             .filter((e) => {
               const s = getComputedStyle(e);
-              return s.color === y || s.borderTopColor === y || (s.backgroundColor === y && !e.matches('.o.vang, .bay-den .sang'));
+              return s.color === y || s.borderTopColor === y || (s.backgroundColor === y && !e.matches('.the-cach .hay, .the-thu, .bay-den .sang'));
             })
             .map((e) => e.outerHTML.slice(0, 80)),
         VANG_DEN,
@@ -62,12 +62,21 @@ test.describe('yellow is the lamp and nothing else', () => {
       expect(yellow, p.file).toEqual([]);
     }
   });
-  test('in the menu the lamp says "Nên thử": before four dishes, and once in every row', async ({ page }) => {
-    await page.goto('thuc-don.html');
-    await expect(page.locator('.bang-dom .den.sang')).toHaveCount(4);
-    await expect(page.locator('.sach-hinh h4 .den.sang')).toHaveCount(4);
-    for (const row of await page.locator('.bang-dom tbody tr:not(.nhom)').all()) await expect(row.locator('.o.vang')).toHaveCount(1);
-    expect(await page.locator('.khoa').first().innerText()).toMatch(/Nên thử\s+Nấu được cách này/);
+  test('every cooked dish has exactly one yellow tag, the first of its ways, and the key says what it means', async ({ page }) => {
+    for (const [file, rows, n] of [['index.html', '.mon-cach .ds > li', 11], ['thuc-don.html', '.sach-hinh li:has(.the-cach)', 11]]) {
+      await page.goto(file);
+      const list = await page.locator(rows).all();
+      expect(list.length, file).toBe(n);
+      for (const row of list) {
+        await expect(row.locator('.the-cach .hay')).toHaveCount(1);
+        expect(await row.locator('.the-cach li').first().getAttribute('class'), file).toBe('hay');
+        // dark brown letters on the yellow tag: 9.9 to 1
+        expect(await row.locator('.hay').evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color])).toEqual([VANG_DEN, NAU_DEM]);
+      }
+      expect((await page.locator('.khoa').first().innerText()).replace(/\s+/g, ' ')).toMatch(/^Nên thử là cách quán mời bạn thử trước\./);
+      // the dots of the old board are gone
+      await expect(page.locator('table.bang-dom, .o.vang, .o.kem')).toHaveCount(0);
+    }
   });
 });
 
@@ -119,8 +128,8 @@ test('the home page at 390 px stands on the numbers of the mock-up', async ({ pa
   near((await box('.vo .so')).w, 206, 2, 'scallop width');
   near((await box('.phan.nen-kem')).y, 797, 6, 'cream section top');
   near((await box('.phan.bang')).y, 1370, 10, 'board section top');
-  near((await box('.phan.nen-tham')).y, 2394, 14, '"Sắp mở" top');
-  for (const [sel, size] of [['h1', 53], ['.phan h2', 46], ['.mo-cua h2', 76], ['.bang-dom .chu', 16.38], ['.mon-hang .ten', 18]]) {
+  near((await box('.phan.nen-tham')).y, 3128, 16, '"Sắp mở" top'); // eleven dishes, each with its ways written out
+  for (const [sel, size] of [['h1', 53], ['.phan h2', 46], ['.mo-cua h2', 76], ['.mon-cach .chu', 19], ['.the-cach li', 14.5], ['.mon-hang .ten', 18]]) {
     near(await page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize)), size, 0.1, `${sel} size`);
   }
   expect(await page.locator('h1').evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e.querySelector('.kem')).color, getComputedStyle(e.querySelector('.den'), '::after').backgroundColor])).toEqual(['rgb(185, 60, 10)', NAU_DEM, VANG_DEN]); // on cream: burnt orange and dark brown letters, the lamp still yellow

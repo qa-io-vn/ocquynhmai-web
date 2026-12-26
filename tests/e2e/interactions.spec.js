@@ -1,4 +1,4 @@
-// What a visitor can do: the phone menu, the other language, the board of dots, the dish search, the lamps of the last evenings.
+// What a visitor can do: the phone menu, the other language, the dishes with their ways, the dish search, the lamps of the last evenings.
 import { test, expect, atPage, PAGES } from './fixtures.js';
 import { shopTime } from '../shop.mjs';
 
@@ -56,7 +56,7 @@ test.describe('phone menu (state transitions: closed -> open -> closed)', () => 
     await expect(page.locator('.menu-btn')).toBeHidden();
     await expect(page.locator('.search-btn')).toBeHidden();
     await expect(page.locator('#site-nav').getByRole('link', { name: 'Thực đơn' })).toBeVisible();
-    await expect(page.locator('.bang-dom')).toBeVisible();
+    await expect(page.locator('.mon-cach')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     await ctx.close();
   });
@@ -112,29 +112,28 @@ test.describe('language switch: the same page in the other language', () => {
   }
 });
 
-test.describe('the board of dots', () => {
+test.describe('each dish and its ways', () => {
   test('on the home page a dish leads to that dish on the menu page, on a phone and on a desktop', async ({ page }) => {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('index.html');
-      await page.locator('.bang-dom a', { hasText: 'Sò huyết' }).click();
+      await page.locator('.mon-cach a', { hasText: 'Sò huyết' }).click();
       await expect(page).toHaveURL(/thuc-don\.html#mon-so-huyet$/);
       await expect(page.locator('#mon-so-huyet')).toBeInViewport();
     }
   });
-  test('on the menu page it jumps within the page', async ({ page }) => {
-    await page.goto('thuc-don.html');
-    await page.locator('.bang-dom a', { hasText: 'Cua đồng' }).click();
-    await expect(page).toHaveURL(/thuc-don\.html#mon-cua-dong$/);
-    await expect(page.locator('#mon-cua-dong')).toBeInViewport();
-  });
-  test('a screen reader hears a real table: dish, way, and whether it can be cooked so', async ({ page }) => {
+  test('a screen reader hears a list per group: the dish with its price, then its ways, the one to try said in words', async ({ page }) => {
     await page.goto('index.html');
-    const table = page.getByRole('table', { name: 'Bảng đốm: món nào nấu được cách nào' });
-    await expect(table.getByRole('columnheader').nth(3)).toHaveText('Xào bơ tỏi');
-    const row = table.getByRole('row').filter({ hasText: 'Ốc hương' });
-    await expect(row.getByRole('rowheader')).toHaveText('Nên thử: Ốc hương 120.000đ');
-    expect((await row.getByRole('cell').allTextContents()).map((s) => s.trim())).toEqual(['', 'nấu được', '', 'nên thử cách này', '', 'nấu được', '', '']);
+    const group = page.getByRole('region', { name: 'Ốc', exact: true });
+    const dish = group.locator('.ds > li').filter({ hasText: 'Ốc hương' });
+    await expect(dish.getByRole('link')).toHaveText('Ốc hương120.000đ');
+    const ways = dish.getByRole('list', { name: 'Cách nấu' });
+    expect((await ways.getByRole('listitem').allTextContents()).map((s) => s.trim())).toEqual(['Xào bơ tỏi (nên thử cách này)', 'Hấp sả', 'Rang muối']);
+  });
+  test('the home link of a dish is a finger wide and high (44 px)', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('index.html');
+    for (const a of await page.locator('.mon-cach .dau').all()) { const b = await a.boundingBox(); expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44); }
   });
 });
 

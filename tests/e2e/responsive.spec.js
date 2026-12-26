@@ -44,25 +44,22 @@ function measure() {
   const outside = all('body *').filter((e) => hasText(e) && (ink(e).right > vw + 0.5 || ink(e).left < -0.5)).map(say);
 
   // no two texts of one block run over each other
-  const blocks = all('.bar, .nav-panel nav ul, .tools, .bang-dom .ten a, .mon-hang li, .sach-hinh li, .di-ung, .foot, .foot-links, .gio tr, .buoc li, .tam-cach, .khoa, .loi-mo, .mo-cua > div, .hai-cot');
+  const blocks = all('.bar, .nav-panel nav ul, .tools, .mon-cach .dau, .the-cach, .mon-hang li, .sach-hinh li, .di-ung, .foot, .foot-links, .gio tr, .buoc li, .tam-cach, .khoa, .loi-mo, .mo-cua > div, .hai-cot');
   const overlaps = [];
   for (const b of blocks) {
     const parts = [...b.children].filter((e) => e.getClientRects().length && getComputedStyle(e).position !== 'absolute' && !e.matches('.sr-only'));
     for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) if (hit(ink(parts[i]), ink(parts[j]))) overlaps.push(`${say(parts[i])} x ${say(parts[j])}`);
   }
 
-  // the board: a name never reaches the dots, the heads never run into each other, the headline stays clear of the heads
+  // dishes and their ways: a name never reaches its price, no tag is cut or leaves its dish
   const board = [];
-  for (const row of all('.bang-dom tbody tr:not(.nhom)')) {
+  for (const row of all('.mon-cach .ds > li')) {
     const name = ink(row.querySelector('.chu'));
     const price = ink(row.querySelector('.gia'));
-    const first = [...row.querySelectorAll('.o:not([class="o"])')][0];
-    if (Math.max(name.right, price.right) > box(first).left && first.parentElement === row.children[1]) board.push(`${row.querySelector('.chu').textContent} touches its first dot`);
+    if (name.right > price.left - 4) board.push(`${row.querySelector('.chu').textContent} touches its price`);
+    for (const tag of row.querySelectorAll('.the-cach li')) if (box(tag).right > box(row).right + 0.5 || lines(tag) > 1) board.push(`${tag.textContent} is cut`);
   }
-  const heads = all('.bang-dom thead span');
-  const slanted = heads.length > 0 && getComputedStyle(heads[0]).transform !== 'none';
-  if (!slanted) for (let i = 1; i < heads.length; i++) if (hit(ink(heads[i - 1]), ink(heads[i]), 0)) board.push(`${heads[i - 1].textContent} x ${heads[i].textContent}`);
-  for (const h of all('.bang .tieu-de')) for (const s of all('.bang-dom thead th, .bang-dom .goc p')) if (hit(ink(h), slanted ? ink(s) : box(s.querySelector('svg') ?? s), 2)) board.push(`headline x ${say(s)}`);
+  for (const tag of all('.sach-hinh .the-cach li')) if (box(tag).right > box(tag.closest('.sach-hinh > li')).right + 0.5 || lines(tag) > 1) board.push(`menu: ${tag.textContent} is cut`);
 
   const logo = box(document.querySelector('header .logo img'));
   return {
